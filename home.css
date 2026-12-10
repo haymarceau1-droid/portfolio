@@ -226,6 +226,7 @@ h2 {
 .inline-icon {
   display: inline-block;
   vertical-align: -2px;
+  stroke-width: 2;
   margin-right: 4px;
 }
 
@@ -307,7 +308,6 @@ a.row:hover {
   border: 1px solid var(--border);
   background: var(--surface);
   color: var(--muted);
-  font-size: 20px;
 }
 
 .row-body {
@@ -323,8 +323,9 @@ a.row:hover {
 
 .row-arrow,
 .row-chevron {
+  display: inline-flex;
+  flex-shrink: 0;
   color: var(--muted);
-  font-size: 12px;
   transition: transform 0.15s ease, color 0.15s ease;
 }
 
