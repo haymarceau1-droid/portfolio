@@ -212,15 +212,19 @@ h2 {
 }
 
 /* Links */
-.link {
+.link,
+.prose a {
+  color: var(--fg);
   text-decoration: underline;
-  text-decoration-color: var(--faint);
-  text-underline-offset: 4px;
+  text-decoration-color: var(--fg);
+  text-decoration-thickness: 2px;
+  text-underline-offset: 5px;
   transition: text-decoration-color 0.15s ease;
 }
 
-.link:hover {
-  text-decoration-color: var(--fg);
+.link:hover,
+.prose a:hover {
+  text-decoration-color: rgba(255, 255, 255, 0.4);
 }
 
 .inline-icon {
@@ -604,17 +608,6 @@ a.row:hover .row-chevron {
 
 .prose li + li {
   margin-top: 0.25rem;
-}
-
-.prose a {
-  color: var(--fg);
-  text-decoration: underline;
-  text-decoration-color: var(--faint);
-  text-underline-offset: 4px;
-}
-
-.prose a:hover {
-  text-decoration-color: var(--fg);
 }
 
 /* Footer */
