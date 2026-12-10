@@ -188,6 +188,15 @@ langButtons.forEach((button) => {
 const storedLang = storage.get("portfolio-language", "fr");
 if (storedLang !== "fr" && translations[storedLang]) applyLanguage(storedLang);
 
+// Avatar: drawing by default, photo on click
+const avatar = document.querySelector("[data-avatar]");
+if (avatar) {
+  avatar.addEventListener("click", () => {
+    const pressed = avatar.getAttribute("aria-pressed") === "true";
+    avatar.setAttribute("aria-pressed", String(!pressed));
+  });
+}
+
 // Copy email address
 const copyButton = document.querySelector("[data-copy-email]");
 if (copyButton) {

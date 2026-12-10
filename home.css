@@ -185,10 +185,31 @@ h2 {
   background: var(--surface);
 }
 
+.avatar {
+  display: block;
+  padding: 0;
+  cursor: pointer;
+}
+
 .avatar img {
+  position: absolute;
+  inset: 0;
   width: 100%;
   height: 100%;
   object-fit: cover;
+  transition: opacity 0.3s ease;
+}
+
+.avatar-photo {
+  opacity: 0;
+}
+
+.avatar[aria-pressed="true"] .avatar-photo {
+  opacity: 1;
+}
+
+.avatar[aria-pressed="true"] .avatar-drawing {
+  opacity: 0;
 }
 
 .identity {
