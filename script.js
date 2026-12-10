@@ -888,9 +888,9 @@ const setupMobileMenu = () => {
   panel.setAttribute("aria-hidden", "true");
   panel.innerHTML = `
     <div class="mobile-menu-primary">
-      <a class="mobile-menu-link" href="${sectionHref("#work")}" data-i18n="nav.work">Work</a>
-      <a class="mobile-menu-link" href="${sectionHref("#skills")}" data-i18n="nav.blog">Skills</a>
-      <a class="mobile-menu-link" href="${sectionHref("#about")}" data-i18n="nav.about">About</a>
+      <a class="mobile-menu-link" href="${sectionHref("#projets")}" data-i18n="nav.work">Work</a>
+      <a class="mobile-menu-link" href="${sectionHref("#competences")}" data-i18n="nav.blog">Skills</a>
+      <a class="mobile-menu-link" href="${sectionHref("#parcours")}" data-i18n="nav.about">About</a>
       <a class="mobile-menu-link" href="${sectionHref("#contact")}" data-i18n="nav.contact">Contact</a>
     </div>
     <div class="mobile-menu-divider" aria-hidden="true"></div>
