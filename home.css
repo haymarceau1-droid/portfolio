@@ -268,6 +268,14 @@ h2 {
   color: #0a66c2;
 }
 
+.icon-link-claude:hover {
+  color: #d97757;
+}
+
+.icon-link-chatgpt:hover {
+  color: #10a37f;
+}
+
 .flag-fr {
   display: inline-block;
   width: 16px;
