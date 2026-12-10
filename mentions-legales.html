@@ -3,118 +3,77 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="description" content="Mentions legales du site marceauhay.com." />
+    <meta name="description" content="Dernière mise à jour : 20 mai 2026. Cette page rassemble les informations relatives à l’éditeur du site marceauhay.com." />
+    <meta name="theme-color" content="#121212" />
     <title>Mentions l&eacute;gales - Marceau Hay</title>
     <link rel="icon" href="favicon.svg" type="image/svg+xml" />
     <link rel="icon" href="favicon-32.png" type="image/png" sizes="32x32" />
     <link rel="apple-touch-icon" href="apple-touch-icon.png" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,300;9..40,400;9..40,500;9..40,600;9..40,700&display=swap" rel="stylesheet" />
-    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@24,300,0,0" rel="stylesheet" />
-    <link href="https://api.fontshare.com/v2/css?f[]=clash-grotesk@400,500,600&display=swap" rel="stylesheet" />
-    <link rel="stylesheet" href="styles.css" />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="home.css" />
   </head>
   <body>
-    <div class="scroll-progress" aria-hidden="true"><span data-scroll-progress></span></div>
-    <div class="cursor-dot" data-cursor-dot aria-hidden="true"></div>
-    <div class="cursor-ring" data-cursor-ring aria-hidden="true"></div>
-
-    <header class="site-header" data-header>
-      <a class="brand" href="index.html" data-write-title>Marceau Hay</a>
-      <nav class="nav" aria-label="Primary navigation">
-        <a href="index.html#projets" data-i18n="nav.work">Work</a>
-        <div class="nav-services" data-mega-menu>
-          <button class="nav-service-trigger" type="button" data-mega-trigger aria-expanded="false" aria-controls="services-menu"><span data-i18n="nav.services">Services</span></button>
-          <div class="mega-menu" id="services-menu" data-mega-panel>
-            <div class="mega-menu-intro"><p class="eyebrow" data-i18n="mega.eyebrow">Services</p><p class="mega-menu-title" data-i18n="mega.title">Focused digital support from audit to build.</p><p data-i18n="mega.note">Choose a focused entry point, then scale the work from diagnosis to polished execution.</p></div>
-            <div class="mega-menu-list">
-              <a href="service-audit.html" class="mega-menu-item"><span class="mega-icon material-symbols-rounded" aria-hidden="true">analytics</span><span class="mega-copy"><strong data-i18n="mega.audit.title">UX / Website Audit</strong><small data-i18n="mega.audit.text">Clarity, structure, conversion, UX friction, and actionable recommendations.</small></span></a>
-              <a href="service-design.html" class="mega-menu-item"><span class="mega-icon material-symbols-rounded" aria-hidden="true">design_services</span><span class="mega-copy"><strong data-i18n="mega.design.title">UX/UI & Web Conception</strong><small data-i18n="mega.design.text">Wireframes, interfaces, landing pages, visual systems, and refined layouts.</small></span></a>
-              <a href="service-design-development.html" class="mega-menu-item"><span class="mega-icon material-symbols-rounded" aria-hidden="true">code_blocks</span><span class="mega-copy"><strong data-i18n="mega.designbuild.title">Conception + Development</strong><small data-i18n="mega.designbuild.text">From visual direction to responsive implementation and launch-ready pages.</small></span></a>
-              <a href="service-product-positioning.html" class="mega-menu-item"><span class="mega-icon material-symbols-rounded" aria-hidden="true">conversion_path</span><span class="mega-copy"><strong data-i18n="mega.product.title">Product & Positioning</strong><small data-i18n="mega.product.text">Offer structure, messaging, conversion logic, and digital product thinking.</small></span></a>
-            </div>
-            <a class="mega-feature" href="index.html#contact"><span class="mega-feature-pattern" aria-hidden="true"></span><strong data-i18n="mega.feature.title">Not sure where to start?</strong><small data-i18n="mega.feature.text">Send the context. I can help define the right format before we build.</small></a>
-          </div>
-        </div>
-        <a href="index.html#competences" data-i18n="nav.blog">Comp&eacute;tences</a>
-        <a href="index.html#parcours" data-i18n="nav.about">About</a>
-        <a href="index.html#contact" data-i18n="nav.contact">Contact</a>
+    <main class="page">
+      <nav class="crumbs" aria-label="Fil d&rsquo;Ariane">
+        <a class="back-link" href="index.html"><span aria-hidden="true">&larr;</span> <span data-i18n="nav.home">Accueil</span></a>
       </nav>
-      <div class="header-actions">
-        <div class="header-meta" aria-label="Location and local time"><span>Angers</span><time data-local-time datetime="">--:--</time></div>
-        <button class="mode-toggle theme-button" type="button" data-theme-toggle aria-label="Switch to night mode"><span class="theme-icon material-symbols-rounded" data-theme-icon aria-hidden="true">dark_mode</span><span data-theme-label>Night</span></button>
-        <div class="lang-toggle" aria-label="Language selection"><button type="button" data-lang="en">EN</button><button class="is-active" type="button" data-lang="fr">FR</button><button type="button" data-lang="es">ES</button></div>
-        <a class="header-cta" href="index.html#contact" data-i18n="nav.cta">Let&rsquo;s talk</a>
+
+      <header class="page-head">
+        <p class="kicker">Informations l&eacute;gales</p>
+        <h1 class="page-title">Mentions l&eacute;gales</h1>
+        <p class="lead">Derni&egrave;re mise &agrave; jour : 20 mai 2026. Cette page rassemble les informations relatives &agrave; l&rsquo;&eacute;diteur du site marceauhay.com.</p>
+      </header>
+
+      <div class="prose">
+        <section class="reveal">
+          <h2>&Eacute;diteur du site</h2>
+          <ul>
+            <li>Nom : Marceau Hay</li>
+            <li>Localisation : Angers, France</li>
+            <li>Email : <a href="mailto:haymarceau1@gmail.com">haymarceau1@gmail.com</a></li>
+            <li>Site : marceauhay.com</li>
+            <li>SIRET / statut professionnel : &agrave; compl&eacute;ter</li>
+          </ul>
+        </section>
+        <section class="reveal">
+          <h2>Responsable de publication</h2>
+          <p>Le responsable de publication du site est Marceau Hay.</p>
+        </section>
+        <section class="reveal">
+          <h2>H&eacute;bergement</h2>
+          <p>Les informations relatives &agrave; l&rsquo;h&eacute;bergeur du site sont &agrave; compl&eacute;ter : nom de l&rsquo;h&eacute;bergeur, adresse postale, pays et moyen de contact.</p>
+        </section>
+        <section class="reveal">
+          <h2>Propri&eacute;t&eacute; intellectuelle</h2>
+          <p>L&rsquo;ensemble des textes, visuels, interfaces, logos, captures, mises en page et contenus pr&eacute;sents sur ce site sont prot&eacute;g&eacute;s par le droit de la propri&eacute;t&eacute; intellectuelle, sauf mention contraire.</p>
+          <p>Toute reproduction, modification, diffusion ou exploitation non autoris&eacute;e est interdite sans accord &eacute;crit pr&eacute;alable.</p>
+        </section>
+        <section class="reveal">
+          <h2>Responsabilit&eacute;</h2>
+          <p>Les informations publi&eacute;es sur ce site sont fournies &agrave; titre indicatif. Marceau Hay s&rsquo;efforce de les maintenir exactes et &agrave; jour, mais ne peut garantir l&rsquo;absence d&rsquo;erreur ou d&rsquo;omission.</p>
+          <p>Le site peut contenir des liens vers des sites externes. Marceau Hay n&rsquo;est pas responsable de leur contenu, de leur disponibilit&eacute; ou de leurs pratiques.</p>
+        </section>
+        <section class="reveal">
+          <h2>Contact</h2>
+          <p>Pour toute question concernant le site ou ses mentions l&eacute;gales, vous pouvez &eacute;crire &agrave; <a href="mailto:haymarceau1@gmail.com">haymarceau1@gmail.com</a>.</p>
+        </section>
       </div>
-    </header>
 
-    <main class="legal-page">
-      <section class="legal-hero">
-        <div class="container">
-          <p class="service-kicker">Informations l&eacute;gales</p>
-          <h1>Mentions l&eacute;gales</h1>
-          <p>Derni&egrave;re mise &agrave; jour : 20 mai 2026. Cette page rassemble les informations relatives &agrave; l&rsquo;&eacute;diteur du site marceauhay.com.</p>
-        </div>
-      </section>
-
-      <section class="section-pad section-line">
-        <div class="container legal-content">
-          <article class="legal-section">
-            <h2>&Eacute;diteur du site</h2>
-            <ul>
-              <li>Nom : Marceau Hay</li>
-              <li>Localisation : Angers, France</li>
-              <li>Email : <a href="mailto:haymarceau1@gmail.com">haymarceau1@gmail.com</a></li>
-              <li>Site : marceauhay.com</li>
-              <li>SIRET / statut professionnel : &agrave; compl&eacute;ter</li>
-            </ul>
-          </article>
-
-          <article class="legal-section">
-            <h2>Responsable de publication</h2>
-            <p>Le responsable de publication du site est Marceau Hay.</p>
-          </article>
-
-          <article class="legal-section">
-            <h2>H&eacute;bergement</h2>
-            <p>Les informations relatives &agrave; l&rsquo;h&eacute;bergeur du site sont &agrave; compl&eacute;ter : nom de l&rsquo;h&eacute;bergeur, adresse postale, pays et moyen de contact.</p>
-          </article>
-
-          <article class="legal-section">
-            <h2>Propri&eacute;t&eacute; intellectuelle</h2>
-            <p>L&rsquo;ensemble des textes, visuels, interfaces, logos, captures, mises en page et contenus pr&eacute;sents sur ce site sont prot&eacute;g&eacute;s par le droit de la propri&eacute;t&eacute; intellectuelle, sauf mention contraire.</p>
-            <p>Toute reproduction, modification, diffusion ou exploitation non autoris&eacute;e est interdite sans accord &eacute;crit pr&eacute;alable.</p>
-          </article>
-
-          <article class="legal-section">
-            <h2>Responsabilit&eacute;</h2>
-            <p>Les informations publi&eacute;es sur ce site sont fournies &agrave; titre indicatif. Marceau Hay s&rsquo;efforce de les maintenir exactes et &agrave; jour, mais ne peut garantir l&rsquo;absence d&rsquo;erreur ou d&rsquo;omission.</p>
-            <p>Le site peut contenir des liens vers des sites externes. Marceau Hay n&rsquo;est pas responsable de leur contenu, de leur disponibilit&eacute; ou de leurs pratiques.</p>
-          </article>
-
-          <article class="legal-section">
-            <h2>Contact</h2>
-            <p>Pour toute question concernant le site ou ses mentions l&eacute;gales, vous pouvez &eacute;crire &agrave; <a href="mailto:haymarceau1@gmail.com">haymarceau1@gmail.com</a>.</p>
-          </article>
-        </div>
-      </section>
+      <footer class="footer">
+        <p>Angers, France · &copy; 2026</p>
+        <nav class="footer-links" aria-label="Liens légaux">
+          <a href="mentions-legales.html" data-i18n="ft.legal">Mentions légales</a>
+          <a href="politique-confidentialite.html" data-i18n="ft.privacy">Confidentialité</a>
+        </nav>
+      </footer>
     </main>
 
-    <footer class="footer">
-      <div class="footer-marquee" aria-hidden="true">Marceau Hay</div>
-      <div class="container footer-inner">
-        <p>Marceau Hay</p>
-        <nav class="footer-links" aria-label="Liens l&eacute;gaux">
-          <a href="mentions-legales.html">Mentions l&eacute;gales</a>
-          <a href="politique-confidentialite.html">Confidentialit&eacute;</a>
-        </nav>
-        <p>marceauhay.com</p>
-        <p>&copy; 2026</p>
-      </div>
-    </footer>
-
-    <a class="back-to-top" href="#" data-back-to-top aria-label="Back to top"><span class="material-symbols-rounded" aria-hidden="true">arrow_upward</span></a>
-    <script src="script.js"></script>
+    <div class="top-blur" aria-hidden="true"></div>
+    <script src="site.js"></script>
   </body>
 </html>

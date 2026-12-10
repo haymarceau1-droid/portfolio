@@ -59,6 +59,7 @@ const translations = {
     "c.copied": "Copied",
     "ft.legal": "Legal notice",
     "ft.privacy": "Privacy",
+    "nav.home": "Home",
   },
   es: {
     "meta.title": "Marceau Hay - Diseñador UX/UI & Diseñador Web",
@@ -117,8 +118,16 @@ const translations = {
     "c.copied": "Copiado",
     "ft.legal": "Aviso legal",
     "ft.privacy": "Privacidad",
+    "nav.home": "Inicio",
   },
 };
+
+// Extra strings a page may add (e.g. services-i18n.js on the service pages).
+if (window.SITE_I18N) {
+  Object.keys(window.SITE_I18N).forEach((lang) => {
+    translations[lang] = { ...translations[lang], ...window.SITE_I18N[lang] };
+  });
+}
 
 const i18nNodes = document.querySelectorAll("[data-i18n]");
 const langButtons = document.querySelectorAll("[data-lang]");
@@ -152,7 +161,11 @@ const t = (key) => {
 const applyLanguage = (lang) => {
   const dictionary = translations[lang] || {};
   document.documentElement.lang = lang;
-  document.title = lang === "fr" ? frenchTitle : dictionary["meta.title"] || frenchTitle;
+  const titleKey = document.body.dataset.titleKey;
+  const translatedTitle = titleKey
+    ? dictionary[titleKey] && `${dictionary[titleKey]} - Marceau Hay`
+    : dictionary["meta.title"];
+  document.title = lang === "fr" ? frenchTitle : translatedTitle || frenchTitle;
 
   i18nNodes.forEach((node) => {
     const value = lang === "fr" ? frenchSource.get(node) : dictionary[node.dataset.i18n];
@@ -172,7 +185,8 @@ langButtons.forEach((button) => {
 });
 
 const storedLang = storage.get("portfolio-language", "fr");
-if (storedLang !== "fr" && translations[storedLang]) applyLanguage(storedLang);
+// Pages without a language switch (legal pages) stay in French.
+if (langButtons.length && storedLang !== "fr" && translations[storedLang]) applyLanguage(storedLang);
 
 // Copy email address
 const copyButton = document.querySelector("[data-copy-email]");

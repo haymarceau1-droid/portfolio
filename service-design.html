@@ -3,114 +3,103 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>UX/UI & Web Conception - Marceau Hay</title>
+    <meta name="description" content="Je conçois des interfaces et sites web clairs, intentionnels et faciles à utiliser. Le travail couvre la structure, la direction visuelle, les interactions, le responsive et les détails de crédibilité." />
+    <meta name="theme-color" content="#121212" />
+    <title>Conception UX/UI & web - Marceau Hay</title>
     <link rel="icon" href="favicon.svg" type="image/svg+xml" />
     <link rel="icon" href="favicon-32.png" type="image/png" sizes="32x32" />
     <link rel="apple-touch-icon" href="apple-touch-icon.png" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,300;9..40,400;9..40,500;9..40,600;9..40,700&display=swap" rel="stylesheet" />
-    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@24,300,0,0" rel="stylesheet" />
-    <link href="https://api.fontshare.com/v2/css?f[]=clash-grotesk@400,500,600&display=swap" rel="stylesheet" />
-    <link rel="stylesheet" href="styles.css" />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="home.css" />
   </head>
-  <body>
-    <div class="scroll-progress" aria-hidden="true"><span data-scroll-progress></span></div>
-    <div class="cursor-dot" data-cursor-dot aria-hidden="true"></div>
-    <div class="cursor-ring" data-cursor-ring aria-hidden="true"></div>
-    <header class="site-header" data-header>
-      <a class="brand" href="index.html" data-write-title>Marceau Hay</a>
-      <nav class="nav" aria-label="Primary navigation">
-        <a href="index.html#projets" data-i18n="nav.work">Work</a>
-        <div class="nav-services" data-mega-menu>
-          <button class="nav-service-trigger" type="button" data-mega-trigger aria-expanded="false" aria-controls="services-menu"><span data-i18n="nav.services">Services</span></button>
-          <div class="mega-menu" id="services-menu" data-mega-panel>
-            <div class="mega-menu-intro"><p class="eyebrow" data-i18n="mega.eyebrow">Services</p><p class="mega-menu-title" data-i18n="mega.title">Focused digital support from audit to build.</p><p data-i18n="mega.note">Choose a focused entry point, then scale the work from diagnosis to polished execution.</p></div>
-            <div class="mega-menu-list">
-              <a href="service-audit.html" class="mega-menu-item"><span class="mega-icon material-symbols-rounded" aria-hidden="true">analytics</span><span class="mega-copy"><strong data-i18n="mega.audit.title">UX / Website Audit</strong><small data-i18n="mega.audit.text">Clarity, structure, conversion, UX friction, and actionable recommendations.</small></span></a>
-              <a href="service-design.html" class="mega-menu-item"><span class="mega-icon material-symbols-rounded" aria-hidden="true">design_services</span><span class="mega-copy"><strong data-i18n="mega.design.title">UX/UI & Web Conception</strong><small data-i18n="mega.design.text">Wireframes, interfaces, landing pages, visual systems, and refined layouts.</small></span></a>
-              <a href="service-design-development.html" class="mega-menu-item"><span class="mega-icon material-symbols-rounded" aria-hidden="true">code_blocks</span><span class="mega-copy"><strong data-i18n="mega.designbuild.title">Conception + Development</strong><small data-i18n="mega.designbuild.text">From visual direction to responsive implementation and launch-ready pages.</small></span></a>
-              <a href="service-product-positioning.html" class="mega-menu-item"><span class="mega-icon material-symbols-rounded" aria-hidden="true">conversion_path</span><span class="mega-copy"><strong data-i18n="mega.product.title">Product & Positioning</strong><small data-i18n="mega.product.text">Offer structure, messaging, conversion logic, and digital product thinking.</small></span></a>
-            </div>
-            <a class="mega-feature" href="index.html#contact"><span class="mega-feature-pattern" aria-hidden="true"></span><strong data-i18n="mega.feature.title">Not sure where to start?</strong><small data-i18n="mega.feature.text">Send the context. I can help define the right format before we build.</small></a>
-          </div>
-        </div>
-        <a href="index.html#competences" data-i18n="nav.blog">Comp&eacute;tences</a>
-        <a href="index.html#parcours" data-i18n="nav.about">About</a>
-        <a href="index.html#contact" data-i18n="nav.contact">Contact</a>
+  <body data-title-key="mega.design.title">
+    <main class="page">
+      <nav class="crumbs" aria-label="Fil d&rsquo;Ariane">
+        <a class="back-link" href="index.html"><span aria-hidden="true">&larr;</span> <span data-i18n="nav.home">Accueil</span></a>
       </nav>
-      <div class="header-actions">
-        <div class="header-meta" aria-label="Location and local time"><span>Angers</span><time data-local-time datetime="">--:--</time></div>
-        <button class="mode-toggle theme-button" type="button" data-theme-toggle aria-label="Switch to night mode"><span class="theme-icon material-symbols-rounded" data-theme-icon aria-hidden="true">dark_mode</span><span data-theme-label>Night</span></button>
-        <div class="lang-toggle" aria-label="Language selection"><button type="button" data-lang="en">EN</button><button class="is-active" type="button" data-lang="fr">FR</button><button type="button" data-lang="es">ES</button></div>
-        <a class="header-cta" href="index.html#contact" data-i18n="nav.cta">Let&rsquo;s talk</a>
-      </div>
-    </header>
-    <a class="availability-banner" href="index.html#contact"><span class="availability-dot" aria-hidden="true"></span><span data-i18n="availability.text">Open to freelance work on your projects</span></a>
 
-    <main class="service-page">
-      <section class="service-hero">
-        <div class="container service-hero-grid">
-          <div>
-            <p class="service-kicker" data-i18n="service.design.kicker">Service / Conception</p>
-            <h1 data-i18n="service.design.title">UX/UI and web conception with structure, restraint, and precision.</h1>
-            <p data-i18n="service.design.lead">I conceive interfaces and websites that feel clear, intentional, and usable. The work covers structure, visual direction, interaction patterns, responsive layouts, and the details that make a digital experience credible.</p>
-            <div class="hero-actions contact-actions">
-              <a class="button button-primary" href="index.html#contact" data-i18n="service.design.primary">Start an interface project</a>
-              <a class="button button-secondary" href="index.html#projets" data-i18n="service.common.viewwork">View work</a>
-            </div>
-          </div>
-          <aside class="service-summary">
-            <div><span>Best for</span><strong data-i18n="service.design.best">Landing pages, portfolios, SaaS screens</strong></div>
-            <div><span>Output</span><strong data-i18n="service.design.output">High-fidelity responsive interface</strong></div>
-            <div><span>Focus</span><strong data-i18n="service.design.focus">UX, hierarchy, visual systems</strong></div>
-          </aside>
+      <header class="page-head">
+        <p class="kicker" data-i18n="service.design.kicker">Service / Conception</p>
+        <h1 class="page-title" data-i18n="service.design.title">Conception UX/UI et web avec structure, retenue et précision.</h1>
+        <p class="lead" data-i18n="service.design.lead">Je conçois des interfaces et sites web clairs, intentionnels et faciles à utiliser. Le travail couvre la structure, la direction visuelle, les interactions, le responsive et les détails de crédibilité.</p>
+        <div class="contact-actions">
+          <a class="btn btn-primary" href="#contact" data-i18n="service.design.primary">Lancer un projet d&rsquo;interface</a>
+          <a class="btn" href="index.html#projets" data-i18n="service.common.viewwork">Voir les projets</a>
         </div>
-      </section>
+        <dl class="facts">
+          <div><dt data-i18n="page.best">Idéal pour</dt><dd data-i18n="service.design.best">Landing pages, portfolios, interfaces SaaS</dd></div>
+          <div><dt data-i18n="page.output">Livrable</dt><dd data-i18n="service.design.output">Interface responsive haute fidélité</dd></div>
+          <div><dt data-i18n="page.focus">Focus</dt><dd data-i18n="service.design.focus">UX, hiérarchie, systèmes visuels</dd></div>
+        </dl>
+      </header>
 
-      <section class="section-pad section-line">
-        <div class="container service-content-grid">
-          <div class="service-section-title">
-            <p class="eyebrow" data-i18n="service.design.section1.eyebrow">Conception scope</p>
-            <h2 data-i18n="service.design.section1.title">A complete interface direction.</h2>
+      <section class="reveal">
+        <h2 data-i18n="service.design.section1.eyebrow">Périmètre de conception</h2>
+        <p class="section-intro" data-i18n="service.design.section1.title">Une direction d&rsquo;interface complète.</p>
+        <div class="items">
+          <div class="item">
+            <p class="item-title" data-i18n="service.design.card1.title">Structure UX</p>
+            <p class="item-text" data-i18n="service.design.card1.text">Parcours, architecture de l&rsquo;information, ordre du contenu et wireframes avant le visuel.</p>
           </div>
-          <div class="service-card-grid">
-            <article class="service-detail-card"><h3 data-i18n="service.design.card1.title">UX structure</h3><p data-i18n="service.design.card1.text">User flows, information architecture, content order, and wireframes before visual decisions.</p></article>
-            <article class="service-detail-card"><h3 data-i18n="service.design.card2.title">Visual direction</h3><p data-i18n="service.design.card2.text">Typography, spacing, layout, contrast, components, and a direction that fits the project.</p></article>
-            <article class="service-detail-card"><h3 data-i18n="service.design.card3.title">Responsive layouts</h3><p data-i18n="service.design.card3.text">Desktop, tablet, and mobile screens conceived with real constraints and usage in mind.</p></article>
-            <article class="service-detail-card"><h3 data-i18n="service.design.card4.title">Interface system basics</h3><p data-i18n="service.design.card4.text">Reusable styles and components so the interface can scale without becoming inconsistent.</p></article>
+          <div class="item">
+            <p class="item-title" data-i18n="service.design.card2.title">Direction visuelle</p>
+            <p class="item-text" data-i18n="service.design.card2.text">Typographie, espacement, layout, contraste, composants et direction adaptée au projet.</p>
+          </div>
+          <div class="item">
+            <p class="item-title" data-i18n="service.design.card3.title">Responsive</p>
+            <p class="item-text" data-i18n="service.design.card3.text">Écrans desktop, tablette et mobile conçus avec de vraies contraintes d&rsquo;usage.</p>
+          </div>
+          <div class="item">
+            <p class="item-title" data-i18n="service.design.card4.title">Bases de système d&rsquo;interface</p>
+            <p class="item-text" data-i18n="service.design.card4.text">Styles et composants réutilisables pour garder une interface cohérente.</p>
           </div>
         </div>
       </section>
 
-      <section class="section-pad section-line">
-        <div class="container service-content-grid">
-          <div class="service-section-title">
-            <p class="eyebrow" data-i18n="service.common.deliverables">Deliverables</p>
-            <h2 data-i18n="service.design.section2.title">Everything needed to move into build.</h2>
-          </div>
-          <ul class="service-list">
-            <li><span>01</span><span data-i18n="service.design.item1">UX direction and wireframe structure</span></li>
-            <li><span>02</span><span data-i18n="service.design.item2">High-fidelity interface screens</span></li>
-            <li><span>03</span><span data-i18n="service.design.item3">Responsive desktop and mobile layouts</span></li>
-            <li><span>04</span><span data-i18n="service.design.item4">Component and style guidelines</span></li>
-          </ul>
+      <section class="reveal">
+        <h2 data-i18n="service.common.deliverables">Livrables</h2>
+        <p class="section-intro" data-i18n="service.design.section2.title">Tout ce qu&rsquo;il faut pour passer au build.</p>
+        <ol class="steps">
+          <li><span class="step-n">01</span><span data-i18n="service.design.item1">Direction UX et structure wireframe</span></li>
+          <li><span class="step-n">02</span><span data-i18n="service.design.item2">Interfaces haute fidélité</span></li>
+          <li><span class="step-n">03</span><span data-i18n="service.design.item3">Layouts desktop et mobile</span></li>
+          <li><span class="step-n">04</span><span data-i18n="service.design.item4">Guidelines de composants et styles</span></li>
+        </ol>
+      </section>
+
+      <section id="contact" class="reveal">
+        <h2>contact</h2>
+        <p data-i18n="service.design.cta.title">Besoin d&rsquo;une interface plus claire et crédible ?</p>
+        <p class="contact-text" data-i18n="service.design.cta.text">Expliquez-moi ce que vous construisez, pour qui, et ce que l&rsquo;interface doit communiquer.</p>
+        <div class="contact-actions">
+          <a class="btn btn-primary" href="mailto:haymarceau1@gmail.com" data-i18n="service.common.contact">Me contacter</a>
+          <button class="btn" type="button" data-copy-email="haymarceau1@gmail.com">
+            <span data-copy-label data-i18n="c.copy">Copier l&rsquo;adresse</span>
+          </button>
         </div>
       </section>
 
-      <section class="service-page-cta">
-        <div class="container">
-          <h2 data-i18n="service.design.cta.title">Need an interface that feels clearer and more credible?</h2>
-          <p data-i18n="service.design.cta.text">Tell me what you are building, who it is for, and what it needs to communicate.</p>
-          <div class="hero-actions contact-actions"><a class="button button-primary" href="mailto:haymarceau1@gmail.com" data-i18n="service.common.contact">Get in touch</a></div>
+      <footer class="footer">
+        <p>Angers, France · &copy; 2026</p>
+        <nav class="footer-links" aria-label="Liens légaux">
+          <a href="mentions-legales.html" data-i18n="ft.legal">Mentions légales</a>
+          <a href="politique-confidentialite.html" data-i18n="ft.privacy">Confidentialité</a>
+        </nav>
+        <div class="lang" role="group" aria-label="Langue">
+          <button type="button" data-lang="fr" aria-pressed="true">FR</button>
+          <button type="button" data-lang="en" aria-pressed="false">EN</button>
+          <button type="button" data-lang="es" aria-pressed="false">ES</button>
         </div>
-      </section>
+      </footer>
     </main>
-    <footer class="footer">
-      <div class="footer-marquee" aria-hidden="true">Marceau Hay</div>
-      <div class="container footer-inner"><p>Marceau Hay</p><nav class="footer-links" aria-label="Liens l&eacute;gaux"><a href="mentions-legales.html">Mentions l&eacute;gales</a><a href="politique-confidentialite.html">Confidentialit&eacute;</a></nav><p>marceauhay.com</p><p>&copy; 2026</p></div>
-    </footer>
-    <a class="back-to-top" href="#" data-back-to-top aria-label="Back to top"><span class="material-symbols-rounded" aria-hidden="true">arrow_upward</span></a>
-    <script src="script.js"></script>
+
+    <div class="top-blur" aria-hidden="true"></div>
+    <script src="services-i18n.js"></script>
+    <script src="site.js"></script>
   </body>
 </html>

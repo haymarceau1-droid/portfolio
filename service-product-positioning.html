@@ -3,114 +3,103 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Product & Positioning - Marceau Hay</title>
+    <meta name="description" content="Pour les idées, offres de service et produits digitaux qui ont besoin d’un positionnement plus clair avant la conception d’interface." />
+    <meta name="theme-color" content="#121212" />
+    <title>Produit & Positionnement - Marceau Hay</title>
     <link rel="icon" href="favicon.svg" type="image/svg+xml" />
     <link rel="icon" href="favicon-32.png" type="image/png" sizes="32x32" />
     <link rel="apple-touch-icon" href="apple-touch-icon.png" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,300;9..40,400;9..40,500;9..40,600;9..40,700&display=swap" rel="stylesheet" />
-    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@24,300,0,0" rel="stylesheet" />
-    <link href="https://api.fontshare.com/v2/css?f[]=clash-grotesk@400,500,600&display=swap" rel="stylesheet" />
-    <link rel="stylesheet" href="styles.css" />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="home.css" />
   </head>
-  <body>
-    <div class="scroll-progress" aria-hidden="true"><span data-scroll-progress></span></div>
-    <div class="cursor-dot" data-cursor-dot aria-hidden="true"></div>
-    <div class="cursor-ring" data-cursor-ring aria-hidden="true"></div>
-    <header class="site-header" data-header>
-      <a class="brand" href="index.html" data-write-title>Marceau Hay</a>
-      <nav class="nav" aria-label="Primary navigation">
-        <a href="index.html#projets" data-i18n="nav.work">Work</a>
-        <div class="nav-services" data-mega-menu>
-          <button class="nav-service-trigger" type="button" data-mega-trigger aria-expanded="false" aria-controls="services-menu"><span data-i18n="nav.services">Services</span></button>
-          <div class="mega-menu" id="services-menu" data-mega-panel>
-            <div class="mega-menu-intro"><p class="eyebrow" data-i18n="mega.eyebrow">Services</p><p class="mega-menu-title" data-i18n="mega.title">Focused digital support from audit to build.</p><p data-i18n="mega.note">Choose a focused entry point, then scale the work from diagnosis to polished execution.</p></div>
-            <div class="mega-menu-list">
-              <a href="service-audit.html" class="mega-menu-item"><span class="mega-icon material-symbols-rounded" aria-hidden="true">analytics</span><span class="mega-copy"><strong data-i18n="mega.audit.title">UX / Website Audit</strong><small data-i18n="mega.audit.text">Clarity, structure, conversion, UX friction, and actionable recommendations.</small></span></a>
-              <a href="service-design.html" class="mega-menu-item"><span class="mega-icon material-symbols-rounded" aria-hidden="true">design_services</span><span class="mega-copy"><strong data-i18n="mega.design.title">UX/UI & Web Conception</strong><small data-i18n="mega.design.text">Wireframes, interfaces, landing pages, visual systems, and refined layouts.</small></span></a>
-              <a href="service-design-development.html" class="mega-menu-item"><span class="mega-icon material-symbols-rounded" aria-hidden="true">code_blocks</span><span class="mega-copy"><strong data-i18n="mega.designbuild.title">Conception + Development</strong><small data-i18n="mega.designbuild.text">From visual direction to responsive implementation and launch-ready pages.</small></span></a>
-              <a href="service-product-positioning.html" class="mega-menu-item"><span class="mega-icon material-symbols-rounded" aria-hidden="true">conversion_path</span><span class="mega-copy"><strong data-i18n="mega.product.title">Product & Positioning</strong><small data-i18n="mega.product.text">Offer structure, messaging, conversion logic, and digital product thinking.</small></span></a>
-            </div>
-            <a class="mega-feature" href="index.html#contact"><span class="mega-feature-pattern" aria-hidden="true"></span><strong data-i18n="mega.feature.title">Not sure where to start?</strong><small data-i18n="mega.feature.text">Send the context. I can help define the right format before we build.</small></a>
-          </div>
-        </div>
-        <a href="index.html#competences" data-i18n="nav.blog">Comp&eacute;tences</a>
-        <a href="index.html#parcours" data-i18n="nav.about">About</a>
-        <a href="index.html#contact" data-i18n="nav.contact">Contact</a>
+  <body data-title-key="mega.product.title">
+    <main class="page">
+      <nav class="crumbs" aria-label="Fil d&rsquo;Ariane">
+        <a class="back-link" href="index.html"><span aria-hidden="true">&larr;</span> <span data-i18n="nav.home">Accueil</span></a>
       </nav>
-      <div class="header-actions">
-        <div class="header-meta" aria-label="Location and local time"><span>Angers</span><time data-local-time datetime="">--:--</time></div>
-        <button class="mode-toggle theme-button" type="button" data-theme-toggle aria-label="Switch to night mode"><span class="theme-icon material-symbols-rounded" data-theme-icon aria-hidden="true">dark_mode</span><span data-theme-label>Night</span></button>
-        <div class="lang-toggle" aria-label="Language selection"><button type="button" data-lang="en">EN</button><button class="is-active" type="button" data-lang="fr">FR</button><button type="button" data-lang="es">ES</button></div>
-        <a class="header-cta" href="index.html#contact" data-i18n="nav.cta">Let&rsquo;s talk</a>
-      </div>
-    </header>
-    <a class="availability-banner" href="index.html#contact"><span class="availability-dot" aria-hidden="true"></span><span data-i18n="availability.text">Open to freelance work on your projects</span></a>
 
-    <main class="service-page">
-      <section class="service-hero">
-        <div class="container service-hero-grid">
-          <div>
-            <p class="service-kicker" data-i18n="service.product.kicker">Service / Product & Positioning</p>
-            <h1 data-i18n="service.product.title">Sharper offers, clearer messaging, and better digital structure.</h1>
-            <p data-i18n="service.product.lead">For early-stage ideas, service offers, and digital products that need clearer positioning before interface work. I help organize the message, the value, and the conversion logic behind the interface.</p>
-            <div class="hero-actions contact-actions">
-              <a class="button button-primary" href="index.html#contact" data-i18n="service.product.primary">Clarify an offer</a>
-              <a class="button button-secondary" href="index.html#projets" data-i18n="service.common.viewwork">View work</a>
-            </div>
-          </div>
-          <aside class="service-summary">
-            <div><span data-i18n="service.product.best.label">Best for</span><strong data-i18n="service.product.best.value">Offers, products, landing pages</strong></div>
-            <div><span data-i18n="service.product.output.label">Output</span><strong data-i18n="service.product.output.value">Positioning and page logic</strong></div>
-            <div><span data-i18n="service.product.focus.label">Focus</span><strong data-i18n="service.product.focus.value">Clarity, trust, conversion</strong></div>
-          </aside>
+      <header class="page-head">
+        <p class="kicker" data-i18n="service.product.kicker">Service / Produit & Positionnement</p>
+        <h1 class="page-title" data-i18n="service.product.title">Des offres plus nettes, un message plus clair, une meilleure structure digitale.</h1>
+        <p class="lead" data-i18n="service.product.lead">Pour les idées, offres de service et produits digitaux qui ont besoin d&rsquo;un positionnement plus clair avant la conception d&rsquo;interface.</p>
+        <div class="contact-actions">
+          <a class="btn btn-primary" href="#contact" data-i18n="service.product.primary">Clarifier une offre</a>
+          <a class="btn" href="index.html#projets" data-i18n="service.common.viewwork">Voir les projets</a>
         </div>
-      </section>
+        <dl class="facts">
+          <div><dt data-i18n="service.product.best.label">Idéal pour</dt><dd data-i18n="service.product.best.value">Offres, produits, landing pages</dd></div>
+          <div><dt data-i18n="service.product.output.label">Livrable</dt><dd data-i18n="service.product.output.value">Positionnement et logique de page</dd></div>
+          <div><dt data-i18n="service.product.focus.label">Focus</dt><dd data-i18n="service.product.focus.value">Clarté, confiance, conversion</dd></div>
+        </dl>
+      </header>
 
-      <section class="section-pad section-line">
-        <div class="container service-content-grid">
-          <div class="service-section-title">
-            <p class="eyebrow" data-i18n="service.product.section1.eyebrow">What we clarify</p>
-            <h2 data-i18n="service.product.section1.title">The thinking before the interface.</h2>
+      <section class="reveal">
+        <h2 data-i18n="service.product.section1.eyebrow">Ce que l&rsquo;on clarifie</h2>
+        <p class="section-intro" data-i18n="service.product.section1.title">La pensée avant l&rsquo;interface.</p>
+        <div class="items">
+          <div class="item">
+            <p class="item-title" data-i18n="service.product.card1.title">Offre</p>
+            <p class="item-text" data-i18n="service.product.card1.text">Ce qui est vendu, pour qui, pourquoi cela compte et comment le présenter.</p>
           </div>
-          <div class="service-card-grid">
-            <article class="service-detail-card"><h3 data-i18n="service.product.card1.title">Offer</h3><p data-i18n="service.product.card1.text">What is being sold, who it is for, why it matters, and how it should be packaged.</p></article>
-            <article class="service-detail-card"><h3 data-i18n="service.product.card2.title">Positioning</h3><p data-i18n="service.product.card2.text">The angle, differentiation, proof points, objections, and credibility needed to make the offer understandable.</p></article>
-            <article class="service-detail-card"><h3 data-i18n="service.product.card3.title">Page logic</h3><p data-i18n="service.product.card3.text">How sections should be ordered to move from attention to trust to action without adding noise.</p></article>
-            <article class="service-detail-card"><h3 data-i18n="service.product.card4.title">Product thinking</h3><p data-i18n="service.product.card4.text">How the idea can become a clearer experience, service, tool, landing page, or digital product.</p></article>
+          <div class="item">
+            <p class="item-title" data-i18n="service.product.card2.title">Positionnement</p>
+            <p class="item-text" data-i18n="service.product.card2.text">Angle, différence, preuves, objections et crédibilité.</p>
+          </div>
+          <div class="item">
+            <p class="item-title" data-i18n="service.product.card3.title">Logique de page</p>
+            <p class="item-text" data-i18n="service.product.card3.text">L&rsquo;ordre des sections pour passer de l&rsquo;attention à la confiance puis à l&rsquo;action.</p>
+          </div>
+          <div class="item">
+            <p class="item-title" data-i18n="service.product.card4.title">Pensée produit</p>
+            <p class="item-text" data-i18n="service.product.card4.text">Transformer une idée en expérience, service, outil, landing page ou produit digital plus clair.</p>
           </div>
         </div>
       </section>
 
-      <section class="section-pad section-line">
-        <div class="container service-content-grid">
-          <div class="service-section-title">
-            <p class="eyebrow" data-i18n="service.common.deliverables">Deliverables</p>
-            <h2 data-i18n="service.product.section2.title">Clarity before production.</h2>
-          </div>
-          <ul class="service-list">
-            <li><span>01</span><span data-i18n="service.product.item1">Offer and audience clarification</span></li>
-            <li><span>02</span><span data-i18n="service.product.item2">Messaging hierarchy and core narrative</span></li>
-            <li><span>03</span><span data-i18n="service.product.item3">Landing page or product structure</span></li>
-            <li><span>04</span><span data-i18n="service.product.item4">Recommendations for interface and execution</span></li>
-          </ul>
+      <section class="reveal">
+        <h2 data-i18n="service.common.deliverables">Livrables</h2>
+        <p class="section-intro" data-i18n="service.product.section2.title">Clarifier avant de produire.</p>
+        <ol class="steps">
+          <li><span class="step-n">01</span><span data-i18n="service.product.item1">Clarification de l&rsquo;offre et de l&rsquo;audience</span></li>
+          <li><span class="step-n">02</span><span data-i18n="service.product.item2">Hiérarchie du message et narration</span></li>
+          <li><span class="step-n">03</span><span data-i18n="service.product.item3">Structure de landing page ou produit</span></li>
+          <li><span class="step-n">04</span><span data-i18n="service.product.item4">Recommandations interface et exécution</span></li>
+        </ol>
+      </section>
+
+      <section id="contact" class="reveal">
+        <h2>contact</h2>
+        <p data-i18n="service.product.cta.title">Une idée qui a besoin d&rsquo;une forme plus claire ?</p>
+        <p class="contact-text" data-i18n="service.product.cta.text">Envoyez le contexte et l&rsquo;objectif. Je peux vous aider à en faire une direction digitale plus nette.</p>
+        <div class="contact-actions">
+          <a class="btn btn-primary" href="mailto:haymarceau1@gmail.com" data-i18n="service.common.contact">Me contacter</a>
+          <button class="btn" type="button" data-copy-email="haymarceau1@gmail.com">
+            <span data-copy-label data-i18n="c.copy">Copier l&rsquo;adresse</span>
+          </button>
         </div>
       </section>
 
-      <section class="service-page-cta">
-        <div class="container">
-          <h2 data-i18n="service.product.cta.title">Have an idea that needs a clearer shape?</h2>
-          <p data-i18n="service.product.cta.text">Send the context and what you are trying to achieve. I can help turn it into a sharper digital direction.</p>
-          <div class="hero-actions contact-actions"><a class="button button-primary" href="mailto:haymarceau1@gmail.com" data-i18n="service.common.contact">Get in touch</a></div>
+      <footer class="footer">
+        <p>Angers, France · &copy; 2026</p>
+        <nav class="footer-links" aria-label="Liens légaux">
+          <a href="mentions-legales.html" data-i18n="ft.legal">Mentions légales</a>
+          <a href="politique-confidentialite.html" data-i18n="ft.privacy">Confidentialité</a>
+        </nav>
+        <div class="lang" role="group" aria-label="Langue">
+          <button type="button" data-lang="fr" aria-pressed="true">FR</button>
+          <button type="button" data-lang="en" aria-pressed="false">EN</button>
+          <button type="button" data-lang="es" aria-pressed="false">ES</button>
         </div>
-      </section>
+      </footer>
     </main>
-    <footer class="footer">
-      <div class="footer-marquee" aria-hidden="true">Marceau Hay</div>
-      <div class="container footer-inner"><p>Marceau Hay</p><nav class="footer-links" aria-label="Liens l&eacute;gaux"><a href="mentions-legales.html">Mentions l&eacute;gales</a><a href="politique-confidentialite.html">Confidentialit&eacute;</a></nav><p>marceauhay.com</p><p>&copy; 2026</p></div>
-    </footer>
-    <a class="back-to-top" href="#" data-back-to-top aria-label="Back to top"><span class="material-symbols-rounded" aria-hidden="true">arrow_upward</span></a>
-    <script src="script.js"></script>
+
+    <div class="top-blur" aria-hidden="true"></div>
+    <script src="services-i18n.js"></script>
+    <script src="site.js"></script>
   </body>
 </html>
