@@ -1,4 +1,14 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
-  <rect width="64" height="64" rx="14" fill="#3c2517"/>
-  <text x="32" y="42" fill="#f7f7f5" font-family="Clash Grotesk, Arial, sans-serif" font-size="34" font-weight="600" text-anchor="middle" letter-spacing="-2">MH</text>
+  <defs>
+    <radialGradient id="glow" cx="0.22" cy="0.18" r="0.95">
+      <stop offset="0" stop-color="#4f7bff"/>
+      <stop offset="0.45" stop-color="#1d2f8f"/>
+      <stop offset="1" stop-color="#0b0d1a"/>
+    </radialGradient>
+  </defs>
+  <rect width="64" height="64" rx="14" fill="url(#glow)"/>
+  <g fill="none" stroke="#fff" stroke-width="5" stroke-linecap="square" stroke-linejoin="miter">
+    <path d="M12.5 43.5v-23l8.25 13 8.25-13v23"/>
+    <path d="M38.5 20.5v23M51.5 20.5v23M38.5 32h13"/>
+  </g>
 </svg>
