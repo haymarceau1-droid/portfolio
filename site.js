@@ -225,3 +225,225 @@ if ("IntersectionObserver" in window) {
 } else {
   revealItems.forEach((item) => item.classList.add("is-visible"));
 }
+
+// ASCII banner: a photo redrawn as coloured characters, with rippling water
+const asciiBanner = document.querySelector("[data-ascii-banner]");
+if (asciiBanner) {
+  const canvas = asciiBanner.querySelector("canvas");
+  const ctx = canvas.getContext("2d");
+  const RAMP = " .,:;-=+*#%@";
+  const GLYPHS = "!$&?/\\|()[]{}<>~^0123456789";
+  const WATERLINE = 0.76; // share of the photo's height where the river starts
+  const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const focusY = parseFloat(asciiBanner.dataset.focusY || "0.5");
+
+  const image = new Image();
+  let pixels = null;
+  let grid = null;
+  let cols = 0;
+  let rows = 0;
+  let cellW = 0;
+  let cellH = 0;
+  let waterRow = 0;
+  let startTime = 0;
+  let running = false;
+  let visible = true;
+  let pointer = null;
+  let lastFrame = 0;
+  let photoLayer = null;
+  let lumLow = 0;
+  let lumHigh = 1;
+
+  const sample = (x, y) => {
+    const px = Math.max(0, Math.min(pixels.width - 1, Math.round(x)));
+    const py = Math.max(0, Math.min(pixels.height - 1, Math.round(y)));
+    const i = (py * pixels.width + px) * 4;
+    return [pixels.data[i], pixels.data[i + 1], pixels.data[i + 2]];
+  };
+
+  const layout = () => {
+    const rect = asciiBanner.getBoundingClientRect();
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const w = Math.round(rect.width);
+    const h = Math.round(rect.height);
+    canvas.width = w * dpr;
+    canvas.height = h * dpr;
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+    const fontSize = w < 420 ? 5.5 : 6.5;
+    cellW = fontSize * 0.62;
+    cellH = fontSize * 1.05;
+    cols = Math.ceil(w / cellW);
+    rows = Math.ceil(h / cellH);
+    ctx.font = `${fontSize}px "JetBrains Mono", ui-monospace, monospace`;
+    ctx.textBaseline = "top";
+
+    // Draw the photo "cover"-fitted into an offscreen canvas the size of the banner
+    const off = document.createElement("canvas");
+    off.width = w;
+    off.height = h;
+    const octx = off.getContext("2d", { willReadFrequently: true });
+    const scale = Math.max(w / image.naturalWidth, h / image.naturalHeight);
+    const dw = image.naturalWidth * scale;
+    const dh = image.naturalHeight * scale;
+    const dx = (w - dw) / 2;
+    const dy = Math.min(0, Math.max(h - dh, h / 2 - dh * focusY));
+    octx.drawImage(image, dx, dy, dw, dh);
+    pixels = octx.getImageData(0, 0, w, h);
+    photoLayer = off;
+
+    // Auto-levels: stretch the visible luminance range to the full ramp
+    const lums = [];
+    for (let i = 0; i < pixels.data.length; i += 16) {
+      lums.push((0.2126 * pixels.data[i] + 0.7152 * pixels.data[i + 1] + 0.0722 * pixels.data[i + 2]) / 255);
+    }
+    lums.sort((a, b) => a - b);
+    lumLow = lums[Math.floor(lums.length * 0.03)];
+    lumHigh = Math.max(lumLow + 0.05, lums[Math.floor(lums.length * 0.97)]);
+    waterRow = Math.floor((dy + dh * WATERLINE) / cellH);
+
+    grid = [];
+    for (let r = 0; r < rows; r++) {
+      for (let c = 0; c < cols; c++) {
+        grid.push({ delay: Math.random() * 0.6 + (c / cols) * 0.5, seed: Math.random() * 1000 });
+      }
+    }
+  };
+
+  const draw = (now) => {
+    if (!grid) return;
+    const t = (now - startTime) / 1000;
+    ctx.fillStyle = "#07080c";
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+    // The photo itself, very faint, gives the characters their shapes back
+    ctx.globalAlpha = 0.16 * Math.min(1, reduceMotion ? 1 : t / 1.2);
+    ctx.drawImage(photoLayer, 0, 0);
+    ctx.globalAlpha = 1;
+
+    for (let r = 0; r < rows; r++) {
+      const inWater = r >= waterRow;
+      const depth = inWater ? (r - waterRow + 1) / Math.max(1, rows - waterRow) : 0;
+      for (let c = 0; c < cols; c++) {
+        const cell = grid[r * cols + c];
+        let sx = c * cellW + cellW / 2;
+        let sy = r * cellH + cellH / 2;
+
+        if (inWater && !reduceMotion) {
+          // Ripples get wider the further from the bridge
+          sx += Math.sin(r * 0.9 + t * 2.2) * (1.5 + depth * 5) + Math.sin(c * 0.25 + t * 1.3) * depth * 2;
+          sy += Math.sin(c * 0.4 + t * 1.7) * depth * 1.5;
+        }
+
+        let [red, green, blue] = sample(sx, sy);
+        let lum = (0.2126 * red + 0.7152 * green + 0.0722 * blue) / 255;
+        lum = Math.min(1, Math.max(0, (lum - lumLow) / (lumHigh - lumLow)));
+
+        if (inWater && !reduceMotion) {
+          const glint = Math.sin(c * 0.7 + r * 1.3 + t * 3 + cell.seed) * 0.5 + 0.5;
+          lum = Math.min(1, lum * (0.85 + glint * 0.3));
+        }
+
+        // A slow diagonal light sweep crossing the picture every few seconds
+        if (!reduceMotion) {
+          const sweep = ((t * 0.18) % 1.6) - 0.3;
+          const pos = (c / cols) * 0.8 + (r / rows) * 0.2;
+          const band = Math.max(0, 1 - Math.abs(pos - sweep) / 0.06);
+          lum = Math.min(1, lum + band * 0.25);
+        }
+
+        if (pointer) {
+          const d = Math.hypot(sx - pointer.x, sy - pointer.y);
+          const boost = Math.max(0, 1 - d / 70);
+          lum = Math.min(1, lum + boost * 0.35);
+          red += (255 - red) * boost * 0.4;
+          green += (255 - green) * boost * 0.4;
+          blue += (255 - blue) * boost * 0.4;
+        }
+
+        // Intro: random glyphs settle into the picture
+        const progress = reduceMotion ? 1 : Math.min(1, Math.max(0, (t - cell.delay) / 0.35));
+        if (progress <= 0) continue;
+
+        let ch;
+        if (progress < 1) {
+          ch = GLYPHS[Math.floor(Math.random() * GLYPHS.length)];
+        } else {
+          ch = RAMP[Math.min(RAMP.length - 1, Math.floor(Math.pow(lum, 0.75) * RAMP.length))];
+          // A few characters keep flickering, like film grain
+          if (!reduceMotion && Math.sin(t * 7 + cell.seed) > 0.995) {
+            ch = RAMP[Math.max(1, RAMP.indexOf(ch) - 1)];
+          }
+        }
+        if (ch === " ") continue;
+
+        // Keep the hue, but push brightness so characters stay readable on black
+        const peak = Math.max(red, green, blue, 1);
+        const level = 90 + lum * 165;
+        const alpha = progress < 1 ? 0.5 * progress : 1;
+        ctx.fillStyle = `rgba(${(red / peak) * level | 0}, ${(green / peak) * level | 0}, ${(blue / peak) * level | 0}, ${alpha})`;
+        ctx.fillText(ch, c * cellW, r * cellH);
+      }
+    }
+  };
+
+  const loop = (now) => {
+    if (!running) return;
+    if (now - lastFrame >= 1000 / 24) {
+      lastFrame = now;
+      draw(now);
+    }
+    requestAnimationFrame(loop);
+  };
+
+  const setRunning = (on) => {
+    const shouldRun = on && visible && !document.hidden && !reduceMotion;
+    if (shouldRun && !running) {
+      running = true;
+      requestAnimationFrame(loop);
+    } else if (!shouldRun) {
+      running = false;
+    }
+  };
+
+  const start = () => {
+    layout();
+    startTime = performance.now();
+    if (reduceMotion) {
+      draw(startTime);
+    } else {
+      setRunning(true);
+    }
+  };
+
+  image.addEventListener("load", () => {
+    const fontsReady = document.fonts ? document.fonts.ready : Promise.resolve();
+    fontsReady.then(start);
+  });
+  image.src = asciiBanner.dataset.src;
+
+  let resizeTimer;
+  window.addEventListener("resize", () => {
+    clearTimeout(resizeTimer);
+    resizeTimer = setTimeout(() => {
+      if (!image.complete) return;
+      layout();
+      if (reduceMotion) draw(performance.now());
+    }, 150);
+  });
+
+  asciiBanner.addEventListener("pointermove", (event) => {
+    const rect = asciiBanner.getBoundingClientRect();
+    pointer = { x: event.clientX - rect.left, y: event.clientY - rect.top };
+  });
+  asciiBanner.addEventListener("pointerleave", () => {
+    pointer = null;
+  });
+
+  if ("IntersectionObserver" in window) {
+    new IntersectionObserver(([entry]) => {
+      visible = entry.isIntersecting;
+      setRunning(true);
+    }).observe(asciiBanner);
+  }
+  document.addEventListener("visibilitychange", () => setRunning(true));
+}
