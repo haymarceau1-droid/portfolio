@@ -369,6 +369,16 @@ a.row:hover .row-chevron {
   transition: color 0.15s ease, border-color 0.15s ease;
 }
 
+.chips-stack li {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+}
+
+.chips-stack svg {
+  flex-shrink: 0;
+}
+
 .chips li:hover {
   color: var(--fg);
   border-color: var(--faint);
