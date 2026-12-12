@@ -133,6 +133,24 @@ if (window.SITE_I18N) {
   });
 }
 
+// "Last played": one track picked at random on every page load
+const lastPlayed = document.querySelector("[data-track]");
+if (lastPlayed) {
+  const tracks = [
+    { id: "2223049637", title: "Keep Your Eyes Peeled", artist: "ULTRA SUNN", cover: "assets/cover-sunn.webp", note: "Single · 2020" },
+    { id: "687691", title: "Tonta", artist: "Grupo Mojado", cover: "assets/cover-mojado.webp", noteKey: "m.cumbia", note: "Cumbia mexicaine" },
+  ];
+  const pick = tracks[Math.floor(Math.random() * tracks.length)];
+  lastPlayed.href = `https://www.deezer.com/track/${pick.id}`;
+  lastPlayed.querySelector("[data-track-cover]").src = pick.cover;
+  lastPlayed.querySelector("[data-track-title]").textContent = pick.title;
+  lastPlayed.querySelector("[data-track-artist]").textContent = pick.artist;
+  const note = lastPlayed.querySelector("[data-track-note]");
+  note.textContent = pick.note;
+  if (pick.noteKey) note.dataset.i18n = pick.noteKey;
+  else note.removeAttribute("data-i18n");
+}
+
 const i18nNodes = document.querySelectorAll("[data-i18n]");
 const langButtons = document.querySelectorAll("[data-lang]");
 const frenchSource = new Map();
