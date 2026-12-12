@@ -623,9 +623,9 @@ if (avatarEl && avatarImg && !window.matchMedia("(prefers-reduced-motion: reduce
   const octx = overlay.getContext("2d");
   const RAMP_A = " .,:;-=+*#%@";
   const GLYPHS_A = "!$&?/|()[]{}<>~^01";
-  const EVERY_MS = 8000;
+  const DRAWING_MS = 8000; // the drawing stays visible this long between two effects
   const IN_S = 0.9; // time for the picture to become ASCII
-  const HOLD_UNTIL_S = 3.6; // when it starts turning back
+  const HOLD_UNTIL_S = 2.0; // when it starts turning back
   const END_S = 3.2;
   let size = 0;
   let src = null;
@@ -684,8 +684,8 @@ if (avatarEl && avatarImg && !window.matchMedia("(prefers-reduced-motion: reduce
         cellsA.push({
           glyph,
           ink,
-          delay: ((c / colsA) * 0.5 + (r / rowsA) * 0.5) * 1.2 + Math.random() * 0.5,
-          out: Math.random() * 0.8 + (1 - r / rowsA) * 0.5,
+          delay: ((c / colsA) * 0.5 + (r / rowsA) * 0.5) * 0.5 + Math.random() * 0.2,
+          out: Math.random() * 0.4 + (1 - r / rowsA) * 0.2,
         });
       }
     }
@@ -693,7 +693,10 @@ if (avatarEl && avatarImg && !window.matchMedia("(prefers-reduced-motion: reduce
   };
 
   const transform = () => {
-    if (document.hidden || !prepareAvatar()) return;
+    if (document.hidden || !prepareAvatar()) {
+      setTimeout(transform, DRAWING_MS);
+      return;
+    }
     const start = performance.now();
     const frame = (now) => {
       const t = (now - start) / 1000;
@@ -702,8 +705,8 @@ if (avatarEl && avatarImg && !window.matchMedia("(prefers-reduced-motion: reduce
         for (let c = 0; c < colsA; c++) {
           const cell = cellsA[r * colsA + c];
           // 0 = original drawing, 1 = ASCII
-          const arrive = Math.min(1, Math.max(0, (t - cell.delay) / 0.6));
-          const leave = Math.min(1, Math.max(0, (t - HOLD_UNTIL_S - cell.out) / 0.6));
+          const arrive = Math.min(1, Math.max(0, (t - cell.delay) / 0.3));
+          const leave = Math.min(1, Math.max(0, (t - HOLD_UNTIL_S - cell.out) / 0.3));
           const on = arrive * (1 - leave);
           if (on <= 0) continue;
           const x = c * cw;
@@ -722,18 +725,18 @@ if (avatarEl && avatarImg && !window.matchMedia("(prefers-reduced-motion: reduce
           octx.fillText(glyph, x, y);
         }
       }
-      if (t < HOLD_UNTIL_S + 1.3 + 0.6 + 0.1) {
+      if (t < HOLD_UNTIL_S + 0.6 + 0.3 + 0.1) {
         requestAnimationFrame(frame);
       } else {
         octx.clearRect(0, 0, size, size);
+        setTimeout(transform, DRAWING_MS);
       }
     };
     requestAnimationFrame(frame);
   };
 
   const startAvatar = () => {
-    setTimeout(transform, 1200);
-    setInterval(transform, EVERY_MS);
+    setTimeout(transform, DRAWING_MS);
   };
   if (avatarImg.complete) startAvatar();
   else avatarImg.addEventListener("load", startAvatar, { once: true });
