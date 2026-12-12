@@ -139,6 +139,8 @@ if (lastPlayed) {
   const tracks = [
     { id: "2223049637", title: "Keep Your Eyes Peeled", artist: "ULTRA SUNN", cover: "assets/cover-sunn.webp", note: "Single · 2020" },
     { id: "687691", title: "Tonta", artist: "Grupo Mojado", cover: "assets/cover-mojado.webp", noteKey: "m.cumbia", note: "Cumbia mexicaine" },
+    { id: "1227051852", title: "More Than Ever", artist: "Blvck Ceiling", cover: "assets/cover-ceiling.webp", note: "Forever Dawn · 2020" },
+    { id: "2414389015", title: "Luxury", artist: "Azealia Banks", cover: "assets/cover-banks.webp", note: "Broke with Expensive Taste · 2014" },
   ];
   const pick = tracks[Math.floor(Math.random() * tracks.length)];
   lastPlayed.href = `https://www.deezer.com/track/${pick.id}`;
