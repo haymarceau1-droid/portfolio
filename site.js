@@ -287,7 +287,7 @@ if ("IntersectionObserver" in window) {
 }
 
 // ASCII banner: a playlist of clips redrawn as coloured characters.
-// Each clip plays through, then the next one starts; the photo of Angers comes last and stays.
+// Each clip plays once (slowed down), then the next one starts; the photo of Angers comes last and stays.
 const asciiBanner = document.querySelector("[data-ascii-banner]");
 if (asciiBanner) {
   const canvas = asciiBanner.querySelector("canvas");
@@ -295,7 +295,7 @@ if (asciiBanner) {
   const RAMP = " .,:;-=+*#%@";
   const GLYPHS = "!$&?/\\|()[]{}<>~^0123456789";
   const WATERLINE = 0.76; // share of the photo's height where the river starts
-  const MIN_CLIP_MS = 4000; // short clips repeat (whole loops) to last about this long
+  const CLIP_SPEED = 0.5; // GIFs play at half speed, once each
   const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   // Sprite sheets of the GIFs: frame count, grid columns, frame size, cumulative frame end times (ms)
   const CLIPS = [{"src":"assets/clip-1.webp","frames":59,"cols":10,"fw":240,"fh":187,"ends":[50,100,150,200,250,300,350,400,450,500,550,600,650,700,750,800,850,900,950,1000,1050,1100,1150,1200,1250,1300,1350,1400,1450,1500,1550,1600,1650,1700,1750,1800,1850,1900,1950,2000,2050,2100,2150,2200,2250,2300,2350,2400,2450,2500,2550,2600,2650,2700,2750,2800,2850,2900,2950],"focusY":0.52},{"src":"assets/clip-2.webp","frames":20,"cols":10,"fw":240,"fh":143,"ends":[90,180,270,360,450,540,630,720,810,900,990,1150,1240,1330,1420,1510,1600,1690,1780,1870],"focusY":0.58},{"src":"assets/clip-3.webp","frames":20,"cols":10,"fw":240,"fh":135,"ends":[100,200,300,400,500,600,700,800,900,1000,1100,1200,1300,1400,1500,1600,1700,1800,1900,2000],"focusY":0.5},{"src":"assets/clip-4.webp","frames":20,"cols":10,"fw":240,"fh":102,"ends":[100,200,300,400,500,600,700,800,900,1000,1100,1200,1300,1400,1500,1600,1700,1800,1900,2000],"focusY":0.5},{"src":"assets/clip-5.webp","frames":44,"cols":10,"fw":240,"fh":129,"ends":[60,120,180,240,300,360,420,480,540,600,660,720,780,840,900,960,1020,1080,1140,1200,1260,1320,1380,1440,1500,1560,1620,1680,1740,1800,1860,1920,1980,2040,2100,2160,2220,2280,2340,2400,2460,2520,2580,2640],"focusY":0.45},{"src":"assets/clip-6.webp","frames":18,"cols":10,"fw":240,"fh":99,"ends":[80,160,240,320,400,480,560,640,720,800,880,960,1040,1120,1200,1280,1360,1440],"focusY":0.5}];
@@ -397,7 +397,7 @@ if (asciiBanner) {
       }
       const cycle = clip.ends[clip.ends.length - 1];
       item.cycle = cycle;
-      item.total = cycle * Math.max(1, Math.ceil(MIN_CLIP_MS / cycle));
+      item.total = cycle / CLIP_SPEED;
     }
 
     // Auto-levels: stretch the visible luminance range to the full ramp
@@ -454,7 +454,7 @@ if (asciiBanner) {
     // Current GIF frame (looping on the clip's own timing)
     let frameIndex = 0;
     if (!cur.isPhoto && !reduceMotion) {
-      const tm = (Math.max(0, t) * 1000) % cur.cycle;
+      const tm = Math.min(cur.cycle - 1, Math.max(0, t) * 1000 * CLIP_SPEED); // plays once, then holds the last frame
       frameIndex = cur.clip.ends.findIndex((end) => end > tm);
       if (frameIndex < 0) frameIndex = 0;
     }
