@@ -295,7 +295,14 @@ if (asciiBanner) {
   const GLYPHS = "!$&?/\\|()[]{}<>~^0123456789";
   const WATERLINE = 0.76; // share of the photo's height where the river starts
   const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-  const focusY = parseFloat(asciiBanner.dataset.focusY || "0.5");
+  // Half of the visits show the sailing GIF (as a sprite sheet), the others the photo of Angers
+  const GIF = { src: "assets/banner-sailing.webp", frames: 59, cols: 10, fw: 240, fh: 187, fps: 20, focusY: 0.52 };
+  const gifMode = Math.random() < 0.5;
+  const focusY = gifMode ? GIF.focusY : parseFloat(asciiBanner.dataset.focusY || "0.5");
+  asciiBanner.dataset.mode = gifMode ? "gif" : "photo";
+  const sampleScale = gifMode ? 0.5 : 1; // GIF frames are kept at half the banner size
+  let gifFrames = null;
+  let gifBox = null;
 
   const image = new Image();
   let pixels = null;
@@ -315,8 +322,8 @@ if (asciiBanner) {
   let lumHigh = 1;
 
   const sample = (x, y) => {
-    const px = Math.max(0, Math.min(pixels.width - 1, Math.round(x)));
-    const py = Math.max(0, Math.min(pixels.height - 1, Math.round(y)));
+    const px = Math.max(0, Math.min(pixels.width - 1, Math.round(x * sampleScale)));
+    const py = Math.max(0, Math.min(pixels.height - 1, Math.round(y * sampleScale)));
     const i = (py * pixels.width + px) * 4;
     return [pixels.data[i], pixels.data[i + 1], pixels.data[i + 2]];
   };
@@ -338,19 +345,38 @@ if (asciiBanner) {
     ctx.font = `${fontSize}px "JetBrains Mono", ui-monospace, monospace`;
     ctx.textBaseline = "top";
 
-    // Draw the photo "cover"-fitted into an offscreen canvas the size of the banner
-    const off = document.createElement("canvas");
-    off.width = w;
-    off.height = h;
-    const octx = off.getContext("2d", { willReadFrequently: true });
-    const scale = Math.max(w / image.naturalWidth, h / image.naturalHeight);
-    const dw = image.naturalWidth * scale;
-    const dh = image.naturalHeight * scale;
+    // Draw the picture "cover"-fitted into an offscreen canvas
+    const srcW = gifMode ? GIF.fw : image.naturalWidth;
+    const srcH = gifMode ? GIF.fh : image.naturalHeight;
+    const scale = Math.max(w / srcW, h / srcH);
+    const dw = srcW * scale;
+    const dh = srcH * scale;
     const dx = (w - dw) / 2;
     const dy = Math.min(0, Math.max(h - dh, h / 2 - dh * focusY));
-    octx.drawImage(image, dx, dy, dw, dh);
-    pixels = octx.getImageData(0, 0, w, h);
-    photoLayer = off;
+    const off = document.createElement("canvas");
+    off.width = Math.round(w * sampleScale);
+    off.height = Math.round(h * sampleScale);
+    const octx = off.getContext("2d", { willReadFrequently: true });
+
+    if (gifMode) {
+      gifBox = { dx, dy, dw, dh };
+      gifFrames = [];
+      for (let i = 0; i < GIF.frames; i++) {
+        octx.clearRect(0, 0, off.width, off.height);
+        octx.drawImage(
+          image,
+          (i % GIF.cols) * GIF.fw, Math.floor(i / GIF.cols) * GIF.fh, GIF.fw, GIF.fh,
+          dx * sampleScale, dy * sampleScale, dw * sampleScale, dh * sampleScale
+        );
+        gifFrames.push(octx.getImageData(0, 0, off.width, off.height));
+      }
+      pixels = gifFrames[0];
+      photoLayer = null;
+    } else {
+      octx.drawImage(image, dx, dy, dw, dh);
+      pixels = octx.getImageData(0, 0, off.width, off.height);
+      photoLayer = off;
+    }
 
     // Auto-levels: stretch the visible luminance range to the full ramp
     const lums = [];
@@ -360,7 +386,8 @@ if (asciiBanner) {
     lums.sort((a, b) => a - b);
     lumLow = lums[Math.floor(lums.length * 0.03)];
     lumHigh = Math.max(lumLow + 0.05, lums[Math.floor(lums.length * 0.97)]);
-    waterRow = Math.floor((dy + dh * WATERLINE) / cellH);
+    // The sailing clip has no river to ripple
+    waterRow = gifMode ? rows + 1 : Math.floor((dy + dh * WATERLINE) / cellH);
 
     grid = [];
     for (let r = 0; r < rows; r++) {
@@ -376,8 +403,18 @@ if (asciiBanner) {
     ctx.fillStyle = "#07080c";
     ctx.fillRect(0, 0, canvas.width, canvas.height);
     // The photo itself, very faint, gives the characters their shapes back
+    const frameIndex = gifMode && !reduceMotion ? Math.floor(Math.max(0, t) * GIF.fps) % GIF.frames : 0;
     ctx.globalAlpha = 0.16 * Math.min(1, reduceMotion ? 1 : t / 1.2);
-    ctx.drawImage(photoLayer, 0, 0);
+    if (gifMode) {
+      pixels = gifFrames[frameIndex];
+      ctx.drawImage(
+        image,
+        (frameIndex % GIF.cols) * GIF.fw, Math.floor(frameIndex / GIF.cols) * GIF.fh, GIF.fw, GIF.fh,
+        gifBox.dx, gifBox.dy, gifBox.dw, gifBox.dh
+      );
+    } else {
+      ctx.drawImage(photoLayer, 0, 0);
+    }
     ctx.globalAlpha = 1;
 
     for (let r = 0; r < rows; r++) {
@@ -428,7 +465,7 @@ if (asciiBanner) {
         if (progress < 1) {
           ch = GLYPHS[Math.floor(Math.random() * GLYPHS.length)];
         } else {
-          ch = RAMP[Math.min(RAMP.length - 1, Math.floor(Math.pow(lum, 0.75) * RAMP.length))];
+          ch = RAMP[Math.min(RAMP.length - 1, Math.floor(Math.pow(lum, gifMode ? 1.3 : 0.75) * RAMP.length))];
           // A few characters keep flickering, like film grain
           if (!reduceMotion && Math.sin(t * 7 + cell.seed) > 0.995) {
             ch = RAMP[Math.max(1, RAMP.indexOf(ch) - 1)];
@@ -479,7 +516,7 @@ if (asciiBanner) {
     const fontsReady = document.fonts ? document.fonts.ready : Promise.resolve();
     fontsReady.then(start);
   });
-  image.src = asciiBanner.dataset.src;
+  image.src = gifMode ? GIF.src : asciiBanner.dataset.src;
 
   let resizeTimer;
   window.addEventListener("resize", () => {
