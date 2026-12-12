@@ -286,7 +286,8 @@ if ("IntersectionObserver" in window) {
   revealItems.forEach((item) => item.classList.add("is-visible"));
 }
 
-// ASCII banner: a photo redrawn as coloured characters, with rippling water
+// ASCII banner: a playlist of clips redrawn as coloured characters.
+// Each clip plays through, then the next one starts; the photo of Angers comes last and stays.
 const asciiBanner = document.querySelector("[data-ascii-banner]");
 if (asciiBanner) {
   const canvas = asciiBanner.querySelector("canvas");
@@ -294,100 +295,58 @@ if (asciiBanner) {
   const RAMP = " .,:;-=+*#%@";
   const GLYPHS = "!$&?/\\|()[]{}<>~^0123456789";
   const WATERLINE = 0.76; // share of the photo's height where the river starts
+  const MIN_CLIP_MS = 4000; // short clips repeat (whole loops) to last about this long
   const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-  // Half of the visits show the sailing GIF (as a sprite sheet), the others the photo of Angers
-  const GIF = { src: "assets/banner-sailing.webp", frames: 59, cols: 10, fw: 240, fh: 187, fps: 20, focusY: 0.52 };
-  const gifMode = Math.random() < 0.5;
-  const focusY = gifMode ? GIF.focusY : parseFloat(asciiBanner.dataset.focusY || "0.5");
-  asciiBanner.dataset.mode = gifMode ? "gif" : "photo";
-  const sampleScale = gifMode ? 0.5 : 1; // GIF frames are kept at half the banner size
-  let gifFrames = null;
-  let gifBox = null;
+  // Sprite sheets of the GIFs: frame count, grid columns, frame size, cumulative frame end times (ms)
+  const CLIPS = [{"src":"assets/clip-1.webp","frames":59,"cols":10,"fw":240,"fh":187,"ends":[50,100,150,200,250,300,350,400,450,500,550,600,650,700,750,800,850,900,950,1000,1050,1100,1150,1200,1250,1300,1350,1400,1450,1500,1550,1600,1650,1700,1750,1800,1850,1900,1950,2000,2050,2100,2150,2200,2250,2300,2350,2400,2450,2500,2550,2600,2650,2700,2750,2800,2850,2900,2950],"focusY":0.52},{"src":"assets/clip-2.webp","frames":20,"cols":10,"fw":240,"fh":143,"ends":[90,180,270,360,450,540,630,720,810,900,990,1150,1240,1330,1420,1510,1600,1690,1780,1870],"focusY":0.58},{"src":"assets/clip-3.webp","frames":20,"cols":10,"fw":240,"fh":135,"ends":[100,200,300,400,500,600,700,800,900,1000,1100,1200,1300,1400,1500,1600,1700,1800,1900,2000],"focusY":0.5},{"src":"assets/clip-4.webp","frames":20,"cols":10,"fw":240,"fh":102,"ends":[100,200,300,400,500,600,700,800,900,1000,1100,1200,1300,1400,1500,1600,1700,1800,1900,2000],"focusY":0.5},{"src":"assets/clip-5.webp","frames":44,"cols":10,"fw":240,"fh":129,"ends":[60,120,180,240,300,360,420,480,540,600,660,720,780,840,900,960,1020,1080,1140,1200,1260,1320,1380,1440,1500,1560,1620,1680,1740,1800,1860,1920,1980,2040,2100,2160,2220,2280,2340,2400,2460,2520,2580,2640],"focusY":0.45},{"src":"assets/clip-6.webp","frames":18,"cols":10,"fw":240,"fh":99,"ends":[80,160,240,320,400,480,560,640,720,800,880,960,1040,1120,1200,1280,1360,1440],"focusY":0.5}];
+  const PHOTO = CLIPS.length; // index of the final, still-animated photo
 
-  const image = new Image();
-  let pixels = null;
+  const images = {};
+  const loadImage = (src) => {
+    if (!images[src]) {
+      images[src] = new Promise((resolve, reject) => {
+        const img = new Image();
+        img.onload = () => resolve(img);
+        img.onerror = reject;
+        img.src = src;
+      });
+    }
+    return images[src];
+  };
+
   let grid = null;
   let cols = 0;
   let rows = 0;
   let cellW = 0;
   let cellH = 0;
-  let waterRow = 0;
+  let bannerW = 0;
+  let bannerH = 0;
+  let cur = null; // clip being shown
+  let next = null; // next clip, decoded in advance
+  let curIndex = 0;
   let startTime = 0;
   let running = false;
   let visible = true;
   let pointer = null;
   let lastFrame = 0;
-  let photoLayer = null;
-  let lumLow = 0;
-  let lumHigh = 1;
+  let generation = 0; // bumped on resize so stale decodes are dropped
 
-  const sample = (x, y) => {
-    const px = Math.max(0, Math.min(pixels.width - 1, Math.round(x * sampleScale)));
-    const py = Math.max(0, Math.min(pixels.height - 1, Math.round(y * sampleScale)));
-    const i = (py * pixels.width + px) * 4;
-    return [pixels.data[i], pixels.data[i + 1], pixels.data[i + 2]];
-  };
-
-  const layout = () => {
+  const setupCanvas = () => {
     const rect = asciiBanner.getBoundingClientRect();
     const dpr = Math.min(window.devicePixelRatio || 1, 2);
-    const w = Math.round(rect.width);
-    const h = Math.round(rect.height);
-    canvas.width = w * dpr;
-    canvas.height = h * dpr;
+    bannerW = Math.round(rect.width);
+    bannerH = Math.round(rect.height);
+    canvas.width = bannerW * dpr;
+    canvas.height = bannerH * dpr;
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
-    const fontSize = w < 420 ? 5.5 : 6.5;
+    const fontSize = bannerW < 420 ? 5.5 : 6.5;
     cellW = fontSize * 0.62;
     cellH = fontSize * 1.05;
-    cols = Math.ceil(w / cellW);
-    rows = Math.ceil(h / cellH);
+    cols = Math.ceil(bannerW / cellW);
+    rows = Math.ceil(bannerH / cellH);
     ctx.font = `${fontSize}px "JetBrains Mono", ui-monospace, monospace`;
     ctx.textBaseline = "top";
-
-    // Draw the picture "cover"-fitted into an offscreen canvas
-    const srcW = gifMode ? GIF.fw : image.naturalWidth;
-    const srcH = gifMode ? GIF.fh : image.naturalHeight;
-    const scale = Math.max(w / srcW, h / srcH);
-    const dw = srcW * scale;
-    const dh = srcH * scale;
-    const dx = (w - dw) / 2;
-    const dy = Math.min(0, Math.max(h - dh, h / 2 - dh * focusY));
-    const off = document.createElement("canvas");
-    off.width = Math.round(w * sampleScale);
-    off.height = Math.round(h * sampleScale);
-    const octx = off.getContext("2d", { willReadFrequently: true });
-
-    if (gifMode) {
-      gifBox = { dx, dy, dw, dh };
-      gifFrames = [];
-      for (let i = 0; i < GIF.frames; i++) {
-        octx.clearRect(0, 0, off.width, off.height);
-        octx.drawImage(
-          image,
-          (i % GIF.cols) * GIF.fw, Math.floor(i / GIF.cols) * GIF.fh, GIF.fw, GIF.fh,
-          dx * sampleScale, dy * sampleScale, dw * sampleScale, dh * sampleScale
-        );
-        gifFrames.push(octx.getImageData(0, 0, off.width, off.height));
-      }
-      pixels = gifFrames[0];
-      photoLayer = null;
-    } else {
-      octx.drawImage(image, dx, dy, dw, dh);
-      pixels = octx.getImageData(0, 0, off.width, off.height);
-      photoLayer = off;
-    }
-
-    // Auto-levels: stretch the visible luminance range to the full ramp
-    const lums = [];
-    for (let i = 0; i < pixels.data.length; i += 16) {
-      lums.push((0.2126 * pixels.data[i] + 0.7152 * pixels.data[i + 1] + 0.0722 * pixels.data[i + 2]) / 255);
-    }
-    lums.sort((a, b) => a - b);
-    lumLow = lums[Math.floor(lums.length * 0.03)];
-    lumHigh = Math.max(lumLow + 0.05, lums[Math.floor(lums.length * 0.97)]);
-    // The sailing clip has no river to ripple
-    waterRow = gifMode ? rows + 1 : Math.floor((dy + dh * WATERLINE) / cellH);
 
     grid = [];
     for (let r = 0; r < rows; r++) {
@@ -397,26 +356,126 @@ if (asciiBanner) {
     }
   };
 
+  // Turn clip `index` (or the final photo) into pixel data fitted to the banner
+  const prepare = async (index) => {
+    const isPhoto = index >= PHOTO;
+    const clip = isPhoto ? null : CLIPS[index];
+    const image = await loadImage(isPhoto ? asciiBanner.dataset.src : clip.src);
+    const k = isPhoto ? 1 : 0.5; // GIF frames are kept at half the banner size
+    const w = bannerW;
+    const h = bannerH;
+    const srcW = isPhoto ? image.naturalWidth : clip.fw;
+    const srcH = isPhoto ? image.naturalHeight : clip.fh;
+    const focusY = isPhoto ? parseFloat(asciiBanner.dataset.focusY || "0.5") : clip.focusY;
+    const scale = Math.max(w / srcW, h / srcH);
+    const dw = srcW * scale;
+    const dh = srcH * scale;
+    const dx = (w - dw) / 2;
+    const dy = Math.min(0, Math.max(h - dh, h / 2 - dh * focusY));
+
+    const off = document.createElement("canvas");
+    off.width = Math.round(w * k);
+    off.height = Math.round(h * k);
+    const octx = off.getContext("2d", { willReadFrequently: true });
+    const item = { isPhoto, clip, image, k, box: { dx, dy, dw, dh }, frames: null, photoLayer: null };
+
+    if (isPhoto) {
+      octx.drawImage(image, dx, dy, dw, dh);
+      item.frames = [octx.getImageData(0, 0, off.width, off.height)];
+      item.photoLayer = off;
+    } else {
+      item.frames = [];
+      for (let i = 0; i < clip.frames; i++) {
+        octx.clearRect(0, 0, off.width, off.height);
+        octx.drawImage(
+          image,
+          (i % clip.cols) * clip.fw, Math.floor(i / clip.cols) * clip.fh, clip.fw, clip.fh,
+          dx * k, dy * k, dw * k, dh * k
+        );
+        item.frames.push(octx.getImageData(0, 0, off.width, off.height));
+        if (i % 12 === 11) await new Promise((resolve) => setTimeout(resolve)); // stay responsive
+      }
+      const cycle = clip.ends[clip.ends.length - 1];
+      item.cycle = cycle;
+      item.total = cycle * Math.max(1, Math.ceil(MIN_CLIP_MS / cycle));
+    }
+
+    // Auto-levels: stretch the visible luminance range to the full ramp
+    const data = item.frames[0].data;
+    const lums = [];
+    for (let i = 0; i < data.length; i += 16) {
+      lums.push((0.2126 * data[i] + 0.7152 * data[i + 1] + 0.0722 * data[i + 2]) / 255);
+    }
+    lums.sort((a, b) => a - b);
+    item.lumLow = lums[Math.floor(lums.length * 0.03)];
+    item.lumHigh = Math.max(item.lumLow + 0.05, lums[Math.floor(lums.length * 0.97)]);
+    // Only the photo has a river to ripple
+    item.waterRow = isPhoto ? Math.floor((dy + dh * WATERLINE) / cellH) : rows + 1;
+    item.pixels = item.frames[0];
+    return item;
+  };
+
+  const prepareNext = () => {
+    if (curIndex >= PHOTO) return;
+    const wanted = curIndex + 1;
+    const gen = generation;
+    prepare(wanted)
+      .then((item) => {
+        if (gen === generation) next = { index: wanted, item };
+      })
+      .catch(() => {});
+  };
+
+  const sample = (x, y) => {
+    const px = Math.max(0, Math.min(cur.pixels.width - 1, Math.round(x * cur.k)));
+    const py = Math.max(0, Math.min(cur.pixels.height - 1, Math.round(y * cur.k)));
+    const i = (py * cur.pixels.width + px) * 4;
+    return [cur.pixels.data[i], cur.pixels.data[i + 1], cur.pixels.data[i + 2]];
+  };
+
   const draw = (now) => {
-    if (!grid) return;
-    const t = (now - startTime) / 1000;
+    if (!grid || !cur) return;
+    let t = (now - startTime) / 1000;
+
+    // Clip finished and the next one is ready: move on
+    if (!cur.isPhoto && !reduceMotion && t * 1000 >= cur.total && next) {
+      cur = next.item;
+      curIndex = next.index;
+      asciiBanner.dataset.clip = String(curIndex);
+      next = null;
+      startTime = now;
+      t = 0;
+      prepareNext();
+    }
+
     ctx.fillStyle = "#07080c";
     ctx.fillRect(0, 0, canvas.width, canvas.height);
-    // The photo itself, very faint, gives the characters their shapes back
-    const frameIndex = gifMode && !reduceMotion ? Math.floor(Math.max(0, t) * GIF.fps) % GIF.frames : 0;
-    ctx.globalAlpha = 0.16 * Math.min(1, reduceMotion ? 1 : t / 1.2);
-    if (gifMode) {
-      pixels = gifFrames[frameIndex];
-      ctx.drawImage(
-        image,
-        (frameIndex % GIF.cols) * GIF.fw, Math.floor(frameIndex / GIF.cols) * GIF.fh, GIF.fw, GIF.fh,
-        gifBox.dx, gifBox.dy, gifBox.dw, gifBox.dh
-      );
+
+    // Current GIF frame (looping on the clip's own timing)
+    let frameIndex = 0;
+    if (!cur.isPhoto && !reduceMotion) {
+      const tm = (Math.max(0, t) * 1000) % cur.cycle;
+      frameIndex = cur.clip.ends.findIndex((end) => end > tm);
+      if (frameIndex < 0) frameIndex = 0;
+    }
+    cur.pixels = cur.frames[frameIndex];
+
+    // The picture itself, very faint, gives the characters their shapes back
+    ctx.globalAlpha = 0.16 * Math.min(1, reduceMotion ? 1 : Math.max(0, t) / 1.2);
+    if (cur.isPhoto) {
+      ctx.drawImage(cur.photoLayer, 0, 0);
     } else {
-      ctx.drawImage(photoLayer, 0, 0);
+      const clip = cur.clip;
+      ctx.drawImage(
+        cur.image,
+        (frameIndex % clip.cols) * clip.fw, Math.floor(frameIndex / clip.cols) * clip.fh, clip.fw, clip.fh,
+        cur.box.dx, cur.box.dy, cur.box.dw, cur.box.dh
+      );
     }
     ctx.globalAlpha = 1;
 
+    const { waterRow, lumLow, lumHigh } = cur;
+    const gamma = cur.isPhoto ? 0.75 : 1.3;
     for (let r = 0; r < rows; r++) {
       const inWater = r >= waterRow;
       const depth = inWater ? (r - waterRow + 1) / Math.max(1, rows - waterRow) : 0;
@@ -465,7 +524,7 @@ if (asciiBanner) {
         if (progress < 1) {
           ch = GLYPHS[Math.floor(Math.random() * GLYPHS.length)];
         } else {
-          ch = RAMP[Math.min(RAMP.length - 1, Math.floor(Math.pow(lum, gifMode ? 1.3 : 0.75) * RAMP.length))];
+          ch = RAMP[Math.min(RAMP.length - 1, Math.floor(Math.pow(lum, gamma) * RAMP.length))];
           // A few characters keep flickering, like film grain
           if (!reduceMotion && Math.sin(t * 7 + cell.seed) > 0.995) {
             ch = RAMP[Math.max(1, RAMP.indexOf(ch) - 1)];
@@ -502,29 +561,37 @@ if (asciiBanner) {
     }
   };
 
-  const start = () => {
-    layout();
+  const begin = async (index) => {
+    generation += 1;
+    next = null;
+    setupCanvas();
+    try {
+      cur = await prepare(index);
+    } catch {
+      return;
+    }
+    curIndex = index;
+    asciiBanner.dataset.clip = String(index);
     startTime = performance.now();
     if (reduceMotion) {
       draw(startTime);
     } else {
       setRunning(true);
+      prepareNext();
     }
   };
 
-  image.addEventListener("load", () => {
-    const fontsReady = document.fonts ? document.fonts.ready : Promise.resolve();
-    fontsReady.then(start);
-  });
-  image.src = gifMode ? GIF.src : asciiBanner.dataset.src;
+  const fontsReady = document.fonts ? document.fonts.ready : Promise.resolve();
+  // With reduced motion there is no playlist: just the still photo of Angers
+  fontsReady.then(() => begin(reduceMotion ? PHOTO : 0));
 
   let resizeTimer;
   window.addEventListener("resize", () => {
     clearTimeout(resizeTimer);
     resizeTimer = setTimeout(() => {
-      if (!image.complete) return;
-      layout();
-      if (reduceMotion) draw(performance.now());
+      if (!cur) return;
+      const keep = curIndex;
+      begin(keep);
     }, 150);
   });
 
