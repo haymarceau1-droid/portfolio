@@ -611,3 +611,94 @@ if (asciiBanner) {
   }
   document.addEventListener("visibilitychange", () => setRunning(true));
 }
+
+// Profile picture: every 5 seconds an ASCII band sweeps down over the portrait
+const avatarEl = document.querySelector(".avatar");
+const avatarImg = avatarEl && avatarEl.querySelector("img");
+if (avatarEl && avatarImg && !window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+  const overlay = document.createElement("canvas");
+  overlay.className = "avatar-ascii";
+  overlay.setAttribute("aria-hidden", "true");
+  avatarEl.appendChild(overlay);
+  const octx = overlay.getContext("2d");
+  const RAMP_A = " .,:;-=+*#%@";
+  const BAND = 20; // band height in px
+  const SWEEP_MS = 1300;
+  const EVERY_MS = 5000;
+  let size = 0;
+  let source = null;
+  let fontPx = 5;
+  let cw = 0;
+  let ch = 0;
+
+  const prepareAvatar = () => {
+    size = Math.round(avatarEl.clientWidth);
+    if (!size || !avatarImg.complete || !avatarImg.naturalWidth) return false;
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    overlay.width = size * dpr;
+    overlay.height = size * dpr;
+    octx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    const off = document.createElement("canvas");
+    off.width = size;
+    off.height = size;
+    const c2 = off.getContext("2d", { willReadFrequently: true });
+    c2.drawImage(avatarImg, 0, 0, size, size);
+    try {
+      source = c2.getImageData(0, 0, size, size);
+    } catch {
+      source = null; // opened from file://: pixels are not readable
+    }
+    fontPx = 5;
+    cw = fontPx * 0.62;
+    ch = fontPx * 1.05;
+    octx.font = `${fontPx}px "JetBrains Mono", ui-monospace, monospace`;
+    octx.textBaseline = "top";
+    return Boolean(source);
+  };
+
+  const sweep = () => {
+    if (document.hidden || !prepareAvatar()) return;
+    const start = performance.now();
+    const frame = (now) => {
+      const p = Math.min(1, (now - start) / SWEEP_MS);
+      const centre = -BAND / 2 + p * (size + BAND);
+      octx.clearRect(0, 0, size, size);
+      const rowsA = Math.ceil(size / ch);
+      const colsA = Math.ceil(size / cw);
+      for (let r = 0; r < rowsA; r++) {
+        const y = r * ch;
+        const k = 1 - Math.abs(y + ch / 2 - centre) / (BAND / 2); // 1 in the middle of the band, 0 at its edges
+        if (k <= 0) continue;
+        octx.fillStyle = `rgba(7, 8, 12, ${0.88 * Math.min(1, k * 1.6)})`;
+        octx.fillRect(0, y, size, ch);
+        for (let c = 0; c < colsA; c++) {
+          const px = Math.min(size - 1, Math.floor(c * cw + cw / 2));
+          const py = Math.min(size - 1, Math.floor(y + ch / 2));
+          const i = (py * size + px) * 4;
+          const red = source.data[i];
+          const green = source.data[i + 1];
+          const blue = source.data[i + 2];
+          const lum = (0.2126 * red + 0.7152 * green + 0.0722 * blue) / 255;
+          const glyph = RAMP_A[Math.min(RAMP_A.length - 1, Math.floor(Math.pow(lum, 0.8) * RAMP_A.length))];
+          if (glyph === " ") continue;
+          const level = 110 + lum * 145;
+          octx.fillStyle = `rgba(${level | 0}, ${level | 0}, ${level | 0}, ${Math.min(1, k * 1.4)})`;
+          octx.fillText(glyph, c * cw, y);
+        }
+      }
+      if (p < 1) {
+        requestAnimationFrame(frame);
+      } else {
+        octx.clearRect(0, 0, size, size);
+      }
+    };
+    requestAnimationFrame(frame);
+  };
+
+  const startAvatar = () => {
+    setTimeout(sweep, 1200);
+    setInterval(sweep, EVERY_MS);
+  };
+  if (avatarImg.complete) startAvatar();
+  else avatarImg.addEventListener("load", startAvatar, { once: true });
+}
