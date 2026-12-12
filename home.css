@@ -108,10 +108,6 @@ h2 {
 }
 
 /* Banner */
-.intro {
-  position: relative;
-}
-
 .banner {
   position: relative;
   height: 180px;
@@ -812,48 +808,5 @@ a.row:hover .row-chevron {
     opacity: 1;
     transform: none;
     transition: none;
-  }
-}
-
-/* Handwritten side note next to the banner (wide screens only) */
-.ascii-toggle {
-  display: none;
-}
-
-@media (min-width: 1100px) {
-  .ascii-toggle {
-    position: absolute;
-    top: 52px;
-    left: calc(100% + 14px);
-    width: max-content;
-    display: flex;
-    align-items: flex-start;
-    gap: 6px;
-    padding: 0;
-    border: 0;
-    background: none;
-    color: var(--muted);
-    font-family: "Caveat", "Segoe Script", cursive;
-    font-size: 20px;
-    line-height: 1.1;
-    text-align: left;
-    cursor: pointer;
-    transition: color 0.2s ease;
-  }
-
-  .ascii-toggle:hover,
-  .ascii-toggle:focus-visible {
-    color: #fff;
-  }
-
-  .ascii-toggle-arrow {
-    flex: none;
-    margin-top: 6px;
-  }
-
-  .ascii-toggle-text {
-    max-width: 170px;
-    padding-top: 28px;
-    transform: rotate(-3deg);
   }
 }
