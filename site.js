@@ -39,6 +39,14 @@ const translations = {
     "b.free.when": "France · remote",
     "h.skills": "skills",
     "h.music": "music",
+    "h.films": "films",
+    "f.last": "Last watched",
+    "f.t.sw3": "Star Wars: Episode III – Revenge of the Sith",
+    "f.t.sop": "The Sopranos",
+    "f.t.jackal": "The Day of the Jackal",
+    "f.n.sw3": "Movie · 2005",
+    "f.n.sop": "Series · 1999–2007",
+    "f.n.jackal": "Series · 2024",
     "m.last": "Last played",
     "m.cumbia": "Mexican cumbia",
     "k.ui": "UI design",
@@ -100,6 +108,14 @@ const translations = {
     "b.free.when": "Francia · en remoto",
     "h.skills": "habilidades",
     "h.music": "música",
+    "h.films": "películas",
+    "f.last": "Último visionado",
+    "f.t.sw3": "Star Wars: Episodio III – La venganza de los Sith",
+    "f.t.sop": "Los Soprano",
+    "f.t.jackal": "El día del chacal",
+    "f.n.sw3": "Película · 2005",
+    "f.n.sop": "Serie · 1999–2007",
+    "f.n.jackal": "Serie · 2024",
     "m.last": "Última escucha",
     "m.cumbia": "Cumbia mexicana",
     "k.ui": "Diseño UI",
@@ -151,6 +167,25 @@ if (lastPlayed) {
   note.textContent = pick.note;
   if (pick.noteKey) note.dataset.i18n = pick.noteKey;
   else note.removeAttribute("data-i18n");
+}
+
+// Last watched: one film or series picked at random on every page load
+const lastWatched = document.querySelector("[data-film]");
+if (lastWatched) {
+  const films = [
+    { id: "tt0121766", poster: "sw3", title: "Star Wars : Épisode III – La Revanche des Sith", titleKey: "f.t.sw3", note: "Film · 2005", noteKey: "f.n.sw3" },
+    { id: "tt0141842", poster: "sop", title: "Les Soprano", titleKey: "f.t.sop", note: "Série · 1999–2007", noteKey: "f.n.sop" },
+    { id: "tt24053860", poster: "jackal", title: "The Day of the Jackal", titleKey: "f.t.jackal", note: "Série · 2024", noteKey: "f.n.jackal" },
+  ];
+  const film = films[Math.floor(Math.random() * films.length)];
+  lastWatched.href = `https://www.imdb.com/title/${film.id}/`;
+  lastWatched.querySelector("[data-film-cover]").src = `assets/poster-${film.poster}.webp`;
+  const filmTitle = lastWatched.querySelector("[data-film-title]");
+  filmTitle.textContent = film.title;
+  filmTitle.dataset.i18n = film.titleKey;
+  const filmNote = lastWatched.querySelector("[data-film-note]");
+  filmNote.textContent = film.note;
+  filmNote.dataset.i18n = film.noteKey;
 }
 
 const i18nNodes = document.querySelectorAll("[data-i18n]");
