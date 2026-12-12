@@ -612,7 +612,7 @@ if (asciiBanner) {
   document.addEventListener("visibilitychange", () => setRunning(true));
 }
 
-// Profile picture: every 5 seconds an ASCII band sweeps down over the portrait
+// Profile picture: every 5 seconds the portrait turns into ASCII, holds a moment, then turns back
 const avatarEl = document.querySelector(".avatar");
 const avatarImg = avatarEl && avatarEl.querySelector("img");
 if (avatarEl && avatarImg && !window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
@@ -622,19 +622,23 @@ if (avatarEl && avatarImg && !window.matchMedia("(prefers-reduced-motion: reduce
   avatarEl.appendChild(overlay);
   const octx = overlay.getContext("2d");
   const RAMP_A = " .,:;-=+*#%@";
-  const BAND = 20; // band height in px
-  const SWEEP_MS = 1300;
+  const GLYPHS_A = "!$&?/|()[]{}<>~^01";
   const EVERY_MS = 5000;
+  const IN_S = 0.9; // time for the picture to become ASCII
+  const HOLD_UNTIL_S = 2.3; // when it starts turning back
+  const END_S = 3.2;
   let size = 0;
-  let source = null;
-  let fontPx = 5;
+  let src = null;
+  let cellsA = null;
+  let colsA = 0;
+  let rowsA = 0;
   let cw = 0;
   let ch = 0;
 
   const prepareAvatar = () => {
     size = Math.round(avatarEl.clientWidth);
     if (!size || !avatarImg.complete || !avatarImg.naturalWidth) return false;
-    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const dpr = Math.min(window.devicePixelRatio || 1, 3);
     overlay.width = size * dpr;
     overlay.height = size * dpr;
     octx.setTransform(dpr, 0, 0, dpr, 0, 0);
@@ -644,49 +648,81 @@ if (avatarEl && avatarImg && !window.matchMedia("(prefers-reduced-motion: reduce
     const c2 = off.getContext("2d", { willReadFrequently: true });
     c2.drawImage(avatarImg, 0, 0, size, size);
     try {
-      source = c2.getImageData(0, 0, size, size);
+      src = c2.getImageData(0, 0, size, size);
     } catch {
-      source = null; // opened from file://: pixels are not readable
+      return false; // opened from file://: pixels are not readable
     }
-    fontPx = 5;
+    const fontPx = 3.6;
     cw = fontPx * 0.62;
     ch = fontPx * 1.05;
+    colsA = Math.ceil(size / cw);
+    rowsA = Math.ceil(size / ch);
     octx.font = `${fontPx}px "JetBrains Mono", ui-monospace, monospace`;
     octx.textBaseline = "top";
-    return Boolean(source);
+    cellsA = [];
+    for (let r = 0; r < rowsA; r++) {
+      for (let c = 0; c < colsA; c++) {
+        const px = Math.min(size - 1, Math.floor(c * cw + cw / 2));
+        const py = Math.min(size - 1, Math.floor(r * ch + ch / 2));
+        const i = (py * size + px) * 4;
+        // Average a small neighbourhood so thin pencil lines still register
+        let sum = 0;
+        let n = 0;
+        for (let dy = -1; dy <= 1; dy++) {
+          for (let dx = -1; dx <= 1; dx++) {
+            const x = Math.min(size - 1, Math.max(0, px + dx));
+            const y = Math.min(size - 1, Math.max(0, py + dy));
+            const k = (y * size + x) * 4;
+            sum += (0.2126 * src.data[k] + 0.7152 * src.data[k + 1] + 0.0722 * src.data[k + 2]) / 255;
+            n += 1;
+          }
+        }
+        const lum = sum / n;
+        // Dark strokes of the drawing become dense bright characters, white paper stays empty
+        const ink = Math.pow(Math.min(1, Math.max(0, (0.97 - lum) / 0.7)), 0.8);
+        const glyph = RAMP_A[Math.min(RAMP_A.length - 1, Math.floor(ink * RAMP_A.length))];
+        cellsA.push({
+          glyph,
+          ink,
+          delay: ((c / colsA) * 0.5 + (r / rowsA) * 0.5) * 0.55 + Math.random() * 0.25,
+          out: Math.random() * 0.5 + (1 - r / rowsA) * 0.25,
+        });
+      }
+    }
+    return true;
   };
 
-  const sweep = () => {
+  const transform = () => {
     if (document.hidden || !prepareAvatar()) return;
     const start = performance.now();
     const frame = (now) => {
-      const p = Math.min(1, (now - start) / SWEEP_MS);
-      const centre = -BAND / 2 + p * (size + BAND);
+      const t = (now - start) / 1000;
       octx.clearRect(0, 0, size, size);
-      const rowsA = Math.ceil(size / ch);
-      const colsA = Math.ceil(size / cw);
       for (let r = 0; r < rowsA; r++) {
-        const y = r * ch;
-        const k = 1 - Math.abs(y + ch / 2 - centre) / (BAND / 2); // 1 in the middle of the band, 0 at its edges
-        if (k <= 0) continue;
-        octx.fillStyle = `rgba(7, 8, 12, ${0.88 * Math.min(1, k * 1.6)})`;
-        octx.fillRect(0, y, size, ch);
         for (let c = 0; c < colsA; c++) {
-          const px = Math.min(size - 1, Math.floor(c * cw + cw / 2));
-          const py = Math.min(size - 1, Math.floor(y + ch / 2));
-          const i = (py * size + px) * 4;
-          const red = source.data[i];
-          const green = source.data[i + 1];
-          const blue = source.data[i + 2];
-          const lum = (0.2126 * red + 0.7152 * green + 0.0722 * blue) / 255;
-          const glyph = RAMP_A[Math.min(RAMP_A.length - 1, Math.floor(Math.pow(lum, 0.8) * RAMP_A.length))];
+          const cell = cellsA[r * colsA + c];
+          // 0 = original drawing, 1 = ASCII
+          const arrive = Math.min(1, Math.max(0, (t - cell.delay) / 0.3));
+          const leave = Math.min(1, Math.max(0, (t - HOLD_UNTIL_S - cell.out) / 0.3));
+          const on = arrive * (1 - leave);
+          if (on <= 0) continue;
+          const x = c * cw;
+          const y = r * ch;
+          octx.fillStyle = `rgba(7, 8, 12, ${on})`;
+          octx.fillRect(x, y, cw + 0.4, ch + 0.4);
+          const settled = arrive >= 1 && leave <= 0;
+          let glyph = cell.glyph;
+          let level = 90 + cell.ink * 165;
+          if (!settled) {
+            glyph = GLYPHS_A[Math.floor(Math.random() * GLYPHS_A.length)];
+            level = 150;
+          }
           if (glyph === " ") continue;
-          const level = 110 + lum * 145;
-          octx.fillStyle = `rgba(${level | 0}, ${level | 0}, ${level | 0}, ${Math.min(1, k * 1.4)})`;
-          octx.fillText(glyph, c * cw, y);
+          octx.fillStyle = `rgba(${level | 0}, ${level | 0}, ${level | 0}, ${on})`;
+          octx.fillText(glyph, x, y);
         }
       }
-      if (p < 1) {
+      if (t < HOLD_UNTIL_S + 0.5 + 0.25 + 0.3 + 0.05) {
         requestAnimationFrame(frame);
       } else {
         octx.clearRect(0, 0, size, size);
@@ -696,8 +732,8 @@ if (avatarEl && avatarImg && !window.matchMedia("(prefers-reduced-motion: reduce
   };
 
   const startAvatar = () => {
-    setTimeout(sweep, 1200);
-    setInterval(sweep, EVERY_MS);
+    setTimeout(transform, 1200);
+    setInterval(transform, EVERY_MS);
   };
   if (avatarImg.complete) startAvatar();
   else avatarImg.addEventListener("load", startAvatar, { once: true });
