@@ -15,7 +15,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
-      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400&display=swap"
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400&family=Caveat:wght@500&display=swap"
       rel="stylesheet"
     />
     <link rel="stylesheet" href="home.css" />
@@ -30,6 +30,17 @@
           <canvas class="banner-canvas"></canvas>
           <span class="banner-label" data-i18n="banner">Ouvert aux missions</span>
         </div>
+
+        <button class="ascii-toggle" type="button" aria-pressed="false">
+          <svg class="ascii-toggle-arrow" viewBox="0 0 64 40" width="64" height="40" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M62 30C48 38 24 34 10 14" />
+            <path d="M9 24 L9.5 13 L20 14.5" />
+          </svg>
+          <span class="ascii-toggle-text">
+            <span data-ascii-off data-i18n="ascii.off">Voir sans l'ASCII</span>
+            <span data-ascii-on data-i18n="ascii.on" hidden>Revenir en ASCII</span>
+          </span>
+        </button>
 
         <figure class="avatar">
           <img src="assets/avatar-illustration.webp" alt="Marceau Hay, portrait dessiné" width="80" height="80" />

@@ -5,6 +5,8 @@ const translations = {
   en: {
     "meta.title": "Marceau Hay - UX/UI Designer & Web Designer",
     banner: "Open for projects",
+    "ascii.off": "See it without ASCII",
+    "ascii.on": "Back to ASCII",
     role: "UX/UI designer &amp; web developer",
     "bio.1": "I sketch interfaces, then code them down to the last pixel. From Figma draft to live site, with custom code.",
     "bio.2": 'More about <a class="link" href="#parcours">my background</a> and <a class="link" href="#services">my services</a>.',
@@ -74,6 +76,8 @@ const translations = {
   es: {
     "meta.title": "Marceau Hay - Diseñador UX/UI & Diseñador Web",
     banner: "Disponible para proyectos",
+    "ascii.off": "Verlo sin ASCII",
+    "ascii.on": "Volver al ASCII",
     role: "Diseñador UX/UI y desarrollador web",
     "bio.1": "Dibujo interfaces y luego las programo hasta el último píxel. Del boceto en Figma al sitio publicado, con código a medida.",
     "bio.2": 'Más sobre <a class="link" href="#parcours">mi trayectoria</a> y <a class="link" href="#services">mis servicios</a>.',
@@ -338,6 +342,19 @@ if (asciiBanner) {
   let pointer = null;
   let lastFrame = 0;
   let generation = 0; // bumped on resize so stale decodes are dropped
+  let asciiOn = true;
+
+  // Desktop side note: switch between the ASCII rendering and the plain picture
+  const asciiToggle = document.querySelector(".ascii-toggle");
+  if (asciiToggle) {
+    asciiToggle.addEventListener("click", () => {
+      asciiOn = !asciiOn;
+      asciiToggle.setAttribute("aria-pressed", String(!asciiOn));
+      asciiToggle.querySelector("[data-ascii-off]").hidden = !asciiOn;
+      asciiToggle.querySelector("[data-ascii-on]").hidden = asciiOn;
+      if (!running && cur) draw(performance.now());
+    });
+  }
 
   const setupCanvas = () => {
     const rect = asciiBanner.getBoundingClientRect();
@@ -469,7 +486,8 @@ if (asciiBanner) {
     cur.pixels = cur.frames[frameIndex];
 
     // The picture itself, very faint, gives the characters their shapes back
-    ctx.globalAlpha = 0.16 * Math.min(1, reduceMotion ? 1 : Math.max(0, t) / 1.2);
+    const fade = Math.min(1, reduceMotion ? 1 : Math.max(0, t) / 1.2);
+    ctx.globalAlpha = asciiOn ? 0.16 * fade : fade;
     if (cur.isPhoto) {
       ctx.drawImage(cur.photoLayer, 0, 0);
     } else {
@@ -481,6 +499,7 @@ if (asciiBanner) {
       );
     }
     ctx.globalAlpha = 1;
+    if (!asciiOn) return; // plain picture, no characters
 
     const { waterRow, lumLow, lumHigh } = cur;
     const gamma = cur.isPhoto ? 0.75 : 1.3;
