@@ -253,12 +253,13 @@ h2 {
 
 .flag-fr {
   display: inline-block;
-  width: 16px;
-  height: 11px;
-  margin-right: 6px;
-  vertical-align: -1px;
-  border-radius: 2px;
+  width: 20px;
+  height: 20px;
+  margin-right: 8px;
+  vertical-align: -5px;
+  border-radius: 50%;
   background: linear-gradient(90deg, #1f4fa3 0 33.3%, #fff 33.3% 66.6%, #d63a3a 66.6%);
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.12);
 }
 
 /* Rows (projects, services, background) */
