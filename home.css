@@ -113,6 +113,10 @@ h2 {
 }
 
 /* Banner */
+.intro {
+  position: relative;
+}
+
 .banner {
   position: relative;
   height: 180px;
@@ -769,6 +773,19 @@ a.row:hover .row-chevron {
 .lang {
   display: inline-flex;
   gap: 2px;
+}
+
+.lang-top {
+  position: absolute;
+  top: 186px;
+  right: 0;
+  z-index: 2;
+}
+
+@media (min-width: 768px) {
+  .lang-top {
+    top: 196px;
+  }
 }
 
 .lang button {
